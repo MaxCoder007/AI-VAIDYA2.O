@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     groq_api_key: Optional[str] = None
     openai_api_key: Optional[str] = None
     huggingface_api_key: Optional[str] = None
+    ollama_api_key: Optional[str] = None
+    ollama_base_url: str = "https://ollama.com/v1"
 
     llm_provider: str = "groq"
     llm_model: str = "llama3-70b-8192"
@@ -50,7 +52,12 @@ class Settings(BaseSettings):
 
     @property
     def has_llm(self) -> bool:
-        return bool(self.groq_api_key or self.openai_api_key or self.huggingface_api_key)
+        return bool(
+            self.groq_api_key
+            or self.openai_api_key
+            or self.huggingface_api_key
+            or self.ollama_api_key
+        )
 
 
 settings = Settings()

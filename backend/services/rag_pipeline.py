@@ -60,6 +60,18 @@ class RAGPipeline:
                 self.llm_client = OpenAI(api_key=settings.openai_api_key)
                 self.llm_provider = "openai"
                 logger.success("LLM: OpenAI")
+            elif provider == "ollama" and (
+                settings.ollama_api_key
+                or "localhost" in settings.ollama_base_url
+                or "127.0.0.1" in settings.ollama_base_url
+            ):
+                from openai import OpenAI
+                self.llm_client = OpenAI(
+                    api_key=settings.ollama_api_key or "ollama",
+                    base_url=settings.ollama_base_url,
+                )
+                self.llm_provider = "ollama"
+                logger.success(f"LLM: Ollama ({settings.llm_model} @ {settings.ollama_base_url})")
             else:
                 self.llm_client = None
                 self.llm_provider = "fallback"
@@ -164,17 +176,10 @@ Please answer based ONLY on the above context. If the information is not in the 
         messages.append({"role": "user", "content": user_prompt})
 
         try:
-            if self.llm_provider == "groq":
+            if self.llm_provider in {"groq", "openai", "ollama"}:
+                model = "gpt-3.5-turbo" if self.llm_provider == "openai" else settings.llm_model
                 response = self.llm_client.chat.completions.create(
-                    model=settings.llm_model,
-                    messages=messages,
-                    max_tokens=1024,
-                    temperature=0.3,
-                )
-                return response.choices[0].message.content.strip()
-            elif self.llm_provider == "openai":
-                response = self.llm_client.chat.completions.create(
-                    model="gpt-3.5-turbo",
+                    model=model,
                     messages=messages,
                     max_tokens=1024,
                     temperature=0.3,
@@ -191,7 +196,7 @@ Please answer based ONLY on the above context. If the information is not in the 
         return (
             f"**Answer based on retrieved Ayurveda knowledge:**\n\n"
             f"The following relevant passages were found:\n\n{context[:1500]}\n\n"
-            f"*Note: Configure a GROQ_API_KEY for AI-generated answers.*"
+            f"*Note: Configure an LLM API key (e.g., GROQ_API_KEY, OPENAI_API_KEY, or OLLAMA_API_KEY) for AI-generated answers.*"
         )
 
     def _no_context_response(self, question: str, start_time: float) -> Dict:

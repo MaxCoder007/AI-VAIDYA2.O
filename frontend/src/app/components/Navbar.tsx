@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Leaf, MessageCircle, Upload, Database, Info,
-  Search, Activity, Menu, X, LogIn, LogOut, User
+  Search, Menu, X, LogIn, LogOut, User
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
@@ -15,7 +15,6 @@ const navItems = [
   { href: "/upload", label: "Upload", icon: Upload },
   { href: "/knowledge", label: "Knowledge Base", icon: Database },
   { href: "/search", label: "Search", icon: Search },
-  { href: "/analyze", label: "Picture Analyse", icon: Activity },
   { href: "/about", label: "About", icon: Info },
 ];
 
