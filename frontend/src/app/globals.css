@@ -1,57 +1,55 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ─── Design Tokens ─────────────────────────────────────────── */
 :root {
-  /* Healthcare Teal Palette */
-  --teal-50: #e0f2f1;
-  --teal-100: #b2dfdb;
-  --teal-200: #80cbc4;
-  --teal-300: #4db6ac;
-  --teal-400: #26a69a;
-  --teal-500: #00897b;
-  --teal-600: #00796b;
-  --teal-700: #00695c;
-  --teal-800: #004d40;
-  --teal-900: #003530;
+  /* Modern Indigo / Cyan RAG Palette */
+  --teal-50: #eef2ff;
+  --teal-100: #e0e7ff;
+  --teal-200: #a5f3fc;
+  --teal-300: #67e8f9;
+  --teal-400: #38bdf8;
+  --teal-500: #3b82f6;
+  --teal-600: #2563eb;
+  --teal-700: #1d4ed8;
+  --teal-800: #1e40af;
+  --teal-900: #172554;
 
-  /* Sage & Gold Accents */
-  --sage-400: #8bc34a;
-  --sage-500: #689f38;
-  --sage-600: #558b2f;
-  --gold-400: #d4a853;
-  --gold-500: #c49a3c;
-  --ivory: #faf8f0;
-  --ivory-dark: #f0ebe0;
+  /* Accent & Status Tokens */
+  --sage-400: #38bdf8;
+  --sage-500: #10b981;
+  --sage-600: #059669;
+  --gold-400: #f59e0b;
+  --gold-500: #d97706;
+  --ivory: #f8fafc;
+  --ivory-dark: #e2e8f0;
 
-  /* Dark Theme */
-  --bg-primary: #071a15;
-  --bg-secondary: #0d2b23;
-  --bg-card: rgba(13, 43, 35, 0.6);
-  --bg-card-hover: rgba(13, 43, 35, 0.8);
-  --border-subtle: rgba(0, 137, 123, 0.15);
-  --border-medium: rgba(0, 137, 123, 0.3);
-  --border-strong: rgba(0, 137, 123, 0.5);
+  /* Dark Slate Theme */
+  --bg-primary: #090d16;
+  --bg-secondary: #111827;
+  --bg-card: rgba(17, 24, 39, 0.72);
+  --bg-card-hover: rgba(30, 41, 59, 0.85);
+  --border-subtle: rgba(59, 130, 246, 0.16);
+  --border-medium: rgba(59, 130, 246, 0.32);
+  --border-strong: rgba(56, 189, 248, 0.5);
 
   /* Text */
-  --text-primary: #e8f5e9;
-  --text-secondary: #a5d6a7;
-  --text-muted: #66bb6a;
-  --text-gold: #d4a853;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-gold: #38bdf8;
 
   --font-sans: 'Inter', system-ui, sans-serif;
-  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
 
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 24px;
 
-  --shadow-glow: 0 0 20px rgba(0, 137, 123, 0.15);
-  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 24px rgba(59, 130, 246, 0.18);
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.45);
 }
 
 /* ─── Base Styles ──────────────────────────────────────────── */
@@ -116,7 +114,7 @@ body {
 
 .btn-primary:hover {
   background: linear-gradient(135deg, var(--teal-500), var(--teal-700));
-  box-shadow: 0 0 20px rgba(0, 137, 123, 0.4);
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
   transform: translateY(-1px);
 }
 
@@ -140,14 +138,14 @@ body {
 }
 
 .btn-secondary:hover {
-  background: rgba(0, 137, 123, 0.1);
+  background: rgba(59, 130, 246, 0.1);
   border-color: var(--teal-500);
   color: var(--text-primary);
 }
 
 .btn-gold {
-  background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
-  color: #1a0f00;
+  background: linear-gradient(135deg, #3b82f6, #06b6d4);
+  color: #fff;
   border: none;
   padding: 12px 24px;
   border-radius: var(--radius-md);
@@ -159,7 +157,7 @@ body {
 
 .btn-gold:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(212, 168, 83, 0.4);
+  box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
 }
 
 /* ─── Input Fields ──────────────────────────────────────────── */
@@ -179,26 +177,26 @@ body {
 .input-field::placeholder { color: var(--text-muted); opacity: 0.6; }
 .input-field:focus {
   border-color: var(--teal-500);
-  box-shadow: 0 0 0 3px rgba(0, 137, 123, 0.15);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
 }
 
 /* ─── Typography ────────────────────────────────────────────── */
-.heading-serif {
-  font-family: var(--font-serif);
+.heading-display {
+  font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, var(--teal-300), var(--sage-400));
+  background: linear-gradient(135deg, #60a5fa, #38bdf8);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .text-gradient-gold {
-  background: linear-gradient(135deg, var(--gold-400), #f0c060);
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -210,10 +208,10 @@ body {
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  background: rgba(104, 159, 56, 0.15);
-  border: 1px solid rgba(104, 159, 56, 0.4);
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
   border-radius: 999px;
-  color: #a5d6a7;
+  color: #6ee7b7;
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -223,10 +221,10 @@ body {
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  background: rgba(212, 168, 83, 0.15);
-  border: 1px solid rgba(212, 168, 83, 0.4);
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.4);
   border-radius: 999px;
-  color: #d4a853;
+  color: #fcd34d;
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -256,8 +254,8 @@ body {
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 10px rgba(0, 137, 123, 0.2); }
-  50% { box-shadow: 0 0 30px rgba(0, 137, 123, 0.5); }
+  0%, 100% { box-shadow: 0 0 10px rgba(59, 130, 246, 0.2); }
+  50% { box-shadow: 0 0 30px rgba(59, 130, 246, 0.45); }
 }
 
 @keyframes shimmer {
@@ -284,9 +282,9 @@ body {
 /* ─── Loading Skeleton ──────────────────────────────────────── */
 .skeleton {
   background: linear-gradient(90deg,
-    rgba(0, 137, 123, 0.08) 25%,
-    rgba(0, 137, 123, 0.15) 50%,
-    rgba(0, 137, 123, 0.08) 75%
+    rgba(59, 130, 246, 0.08) 25%,
+    rgba(59, 130, 246, 0.16) 50%,
+    rgba(59, 130, 246, 0.08) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
@@ -296,7 +294,7 @@ body {
 /* ─── Progress Bar ──────────────────────────────────────────── */
 .progress-bar {
   height: 4px;
-  background: rgba(0, 137, 123, 0.15);
+  background: rgba(59, 130, 246, 0.15);
   border-radius: 2px;
   overflow: hidden;
 }
@@ -316,19 +314,19 @@ body {
   text-align: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  background: rgba(0, 137, 123, 0.03);
+  background: rgba(59, 130, 246, 0.04);
 }
 
 .drop-zone:hover,
 .drop-zone.active {
-  border-color: var(--teal-500);
-  background: rgba(0, 137, 123, 0.08);
-  box-shadow: 0 0 30px rgba(0, 137, 123, 0.15);
+  border-color: var(--teal-400);
+  background: rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.18);
 }
 
 /* ─── Chat Bubbles ──────────────────────────────────────────── */
 .chat-bubble-user {
-  background: linear-gradient(135deg, var(--teal-800), var(--teal-900));
+  background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
   border: 1px solid var(--border-medium);
   border-radius: 18px 18px 4px 18px;
   padding: 12px 16px;
@@ -338,7 +336,7 @@ body {
 }
 
 .chat-bubble-ai {
-  background: rgba(13, 43, 35, 0.8);
+  background: rgba(17, 24, 39, 0.85);
   border: 1px solid var(--border-subtle);
   border-radius: 18px 18px 18px 4px;
   padding: 16px 18px;
@@ -373,26 +371,26 @@ body {
   transition: all 0.2s ease;
 }
 
-.nav-link:hover { background: rgba(0, 137, 123, 0.1); color: var(--text-primary); }
-.nav-link.active { background: rgba(0, 137, 123, 0.15); color: var(--teal-300); border: 1px solid var(--border-subtle); }
+.nav-link:hover { background: rgba(59, 130, 246, 0.1); color: var(--text-primary); }
+.nav-link.active { background: rgba(59, 130, 246, 0.16); color: var(--teal-300); border: 1px solid var(--border-subtle); }
 
 /* ─── Markdown Styles ───────────────────────────────────────── */
-.prose-ayurveda {
+.prose-rag {
   line-height: 1.75;
   color: var(--text-primary);
 }
-.prose-ayurveda h1, .prose-ayurveda h2, .prose-ayurveda h3 {
-  font-family: var(--font-serif);
+.prose-rag h1, .prose-rag h2, .prose-rag h3 {
+  font-family: var(--font-display);
   color: var(--teal-300);
   margin: 1rem 0 0.5rem;
 }
-.prose-ayurveda p { margin: 0.6rem 0; }
-.prose-ayurveda strong { color: var(--text-gold); }
-.prose-ayurveda em { color: var(--text-secondary); }
-.prose-ayurveda ul, .prose-ayurveda ol { padding-left: 1.5rem; margin: 0.5rem 0; }
-.prose-ayurveda li { margin: 0.3rem 0; }
-.prose-ayurveda code {
-  background: rgba(0, 137, 123, 0.15);
+.prose-rag p { margin: 0.6rem 0; }
+.prose-rag strong { color: var(--text-gold); }
+.prose-rag em { color: var(--text-secondary); }
+.prose-rag ul, .prose-rag ol { padding-left: 1.5rem; margin: 0.5rem 0; }
+.prose-rag li { margin: 0.3rem 0; }
+.prose-rag code {
+  background: rgba(59, 130, 246, 0.15);
   padding: 1px 6px;
   border-radius: 4px;
   font-size: 0.9em;
@@ -404,7 +402,7 @@ body {
   display: inline-flex;
   align-items: center;
   padding: 4px 12px;
-  background: rgba(0, 137, 123, 0.1);
+  background: rgba(59, 130, 246, 0.12);
   border: 1px solid var(--border-subtle);
   border-radius: 999px;
   font-size: 0.78rem;
@@ -414,7 +412,7 @@ body {
 }
 
 .tag-pill:hover {
-  background: rgba(0, 137, 123, 0.2);
+  background: rgba(59, 130, 246, 0.22);
   border-color: var(--border-medium);
   color: var(--text-primary);
 }
@@ -437,8 +435,8 @@ body {
 /* ─── Background Grid ───────────────────────────────────────── */
 .bg-grid {
   background-image:
-    linear-gradient(rgba(0, 137, 123, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 137, 123, 0.06) 1px, transparent 1px);
+    linear-gradient(rgba(59, 130, 246, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59, 130, 246, 0.06) 1px, transparent 1px);
   background-size: 60px 60px;
 }
 

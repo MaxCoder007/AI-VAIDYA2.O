@@ -33,7 +33,7 @@ export default function SearchPage() {
     const parts = text.split(new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"));
     return parts.map((part, i) =>
       part.toLowerCase() === query.toLowerCase()
-        ? <mark key={i} style={{ background: "rgba(0,137,123,0.25)", color: "var(--teal-200)", borderRadius: 2 }}>{part}</mark>
+        ? <mark key={i} style={{ background: "rgba(59,130,246,0.28)", color: "var(--teal-200)", borderRadius: 2 }}>{part}</mark>
         : part
     );
   };
@@ -42,11 +42,11 @@ export default function SearchPage() {
     <div className="page-container bg-grid">
       <div className="main-content" style={{ maxWidth: 900 }}>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="heading-serif" style={{ fontSize: "2rem", marginBottom: 8 }}>
+          <h1 className="heading-display" style={{ fontSize: "2rem", marginBottom: 8 }}>
             Semantic <span className="text-gradient">Search</span>
           </h1>
           <p style={{ color: "var(--text-secondary)", marginBottom: 32 }}>
-            Search directly across your Ayurveda knowledge base using semantic similarity
+            Search directly across your uploaded knowledge base using semantic similarity
           </p>
 
           {/* Search Bar */}
@@ -62,7 +62,7 @@ export default function SearchPage() {
               value={query}
               onChange={e => setQuery(e.target.value)}
               onKeyDown={e => e.key === "Enter" && handleSearch()}
-              placeholder="Search for herbs, doshas, treatments, symptoms..."
+              placeholder="Search for topics, concepts, definitions, findings..."
               style={{
                 flex: 1, background: "none", border: "none", outline: "none",
                 color: "var(--text-primary)", fontFamily: "var(--font-sans)", fontSize: "1rem",
@@ -84,7 +84,7 @@ export default function SearchPage() {
             <div style={{ marginBottom: 24 }}>
               <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: 10 }}>Popular searches:</p>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {["turmeric wound healing", "vata dosha", "panchakarma therapy", "agni digestion", "brahmi brain"].map(s => (
+                {["executive summary", "key findings", "methodology", "recommendations", "architecture"].map(s => (
                   <button
                     key={s}
                     className="tag-pill"
@@ -139,8 +139,8 @@ export default function SearchPage() {
                           <div style={{
                             fontSize: "0.72rem", fontWeight: 700, padding: "2px 10px",
                             borderRadius: 999,
-                            background: r.relevance_score > 0.7 ? "rgba(104,159,56,0.15)" : "rgba(212,168,83,0.1)",
-                            color: r.relevance_score > 0.7 ? "#8bc34a" : "#d4a853",
+                            background: r.relevance_score > 0.7 ? "rgba(16,185,129,0.15)" : "rgba(245,158,11,0.12)",
+                            color: r.relevance_score > 0.7 ? "#34d399" : "#fcd34d",
                           }}>
                             {Math.round(r.relevance_score * 100)}% match
                           </div>

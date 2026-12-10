@@ -8,6 +8,7 @@ import re
 import uuid
 import json
 import asyncio
+from collections import Counter
 from pathlib import Path
 from datetime import datetime
 from typing import List, Dict, Tuple, Optional, Any
@@ -20,39 +21,43 @@ from utils.config import settings
 from services.vector_store import VectorStoreService
 from services.embeddings import EmbeddingService
 
-# ─── Ayurveda Domain Terms ─────────────────────────────────────────
-AYURVEDA_HERBS = [
-    "ashwagandha", "turmeric", "neem", "tulsi", "brahmi", "shatavari",
-    "triphala", "guggul", "giloy", "amla", "haritaki", "bibhitaki",
-    "licorice", "ginger", "cardamom", "cinnamon", "cumin", "coriander",
-    "fennel", "fenugreek", "black pepper", "long pepper", "pippali",
-    "manjistha", "kutki", "punarnava", "vidanga", "vacha", "jatamansi",
-    "shankhpushpi", "bala", "mulethi", "arjuna", "chitraka", "datura",
-    "bhringaraj", "kalmegh", "kutaja", "devadaru", "rasna", "sarpagandha",
-]
+# ─── General Stopwords for Keyword & Topic Extraction ──────────────
+STOPWORDS = {
+    "about", "above", "after", "again", "against", "all", "also", "am", "an",
+    "and", "any", "are", "aren't", "as", "at", "be", "because", "been",
+    "before", "being", "below", "between", "both", "but", "by", "can",
+    "cannot", "could", "did", "do", "does", "doing", "down", "during", "each",
+    "few", "for", "from", "further", "had", "has", "have", "having", "he",
+    "her", "here", "hers", "herself", "him", "himself", "his", "how", "however",
+    "into", "is", "it", "its", "itself", "just", "may", "might", "more", "most",
+    "must", "my", "myself", "no", "nor", "not", "now", "of", "off", "on",
+    "once", "only", "or", "other", "our", "ours", "ourselves", "out", "over",
+    "own", "same", "shall", "she", "should", "since", "so", "some", "such",
+    "than", "that", "the", "their", "theirs", "them", "themselves", "then",
+    "there", "these", "they", "this", "those", "through", "to", "too", "under",
+    "until", "up", "used", "using", "very", "was", "we", "were", "what",
+    "when", "where", "which", "while", "who", "whom", "why", "will", "with",
+    "would", "you", "your", "yours", "yourself", "yourselves", "document",
+    "page", "section", "source", "based", "context", "information", "answer",
+}
 
-AYURVEDA_DISEASES = [
-    "diabetes", "hypertension", "arthritis", "asthma", "fever", "cold",
-    "cough", "indigestion", "constipation", "diarrhea", "skin disease",
-    "liver disease", "kidney disease", "anemia", "obesity", "anxiety",
-    "depression", "insomnia", "migraine", "ulcer", "gastritis",
-    "prameha", "jwara", "atisara", "arsha", "shotha", "raktapitta",
-    "rajayakshma", "kasa", "shwasa", "vatavyadhi", "amavata",
-]
 
-AYURVEDA_DOSHAS = [
-    "vata", "pitta", "kapha", "tridosha", "prakriti", "vikriti",
-    "vataja", "pittaja", "kaphaja", "vata-pitta", "pitta-kapha",
-]
+def extract_keywords(text: str, limit: int = 10) -> List[str]:
+    """Extract the most frequent meaningful lowercase keywords from text."""
+    tokens = re.findall(r"\b[a-zA-Z][a-zA-Z0-9_-]{3,}\b", text.lower())
+    counts = Counter(t for t in tokens if t not in STOPWORDS)
+    return [term for term, _ in counts.most_common(limit)]
 
-AYURVEDA_CONCEPTS = [
-    "agni", "ama", "ojas", "tejas", "prana", "rasa", "rakta", "mamsa",
-    "meda", "asthi", "majja", "shukra", "dhatu", "mala", "dosha",
-    "srotas", "dravyaguna", "panchakarma", "shodhana", "shamana",
-    "rasayana", "vajikarana", "panchamahabhuta", "satva", "rajas", "tamas",
-    "samhita", "charaka", "sushruta", "ashtanga hridaya", "vagbhata",
-    "ayurveda", "dinacharya", "ritucharya", "sadvritta", "achara rasayana",
-]
+
+def extract_topics(text: str, limit: int = 10) -> List[str]:
+    """Extract salient multi-word topics or capitalized phrases from text."""
+    phrases = re.findall(r"\b(?:[A-Z][a-zA-Z0-9]{2,}(?:\s+[A-Z][a-zA-Z0-9]{2,}){0,2})\b", text)
+    filtered = [p.strip() for p in phrases if p.strip().lower() not in STOPWORDS]
+    counts = Counter(filtered)
+    topics = [topic for topic, _ in counts.most_common(limit)]
+    if topics:
+        return topics
+    return [kw.title() for kw in extract_keywords(text, limit=limit)]
 
 
 # ─── Progress Store (in-memory) ────────────────────────────────────
@@ -100,8 +105,8 @@ class DocumentProcessor:
 
             # Step 4: Analyze content
             all_text = " ".join([p["text"] for p in pages])
-            top_herbs = self._extract_terms(all_text, AYURVEDA_HERBS)
-            top_concepts = self._extract_terms(all_text, AYURVEDA_CONCEPTS)
+            top_keywords = extract_keywords(all_text, limit=10)
+            top_topics = extract_topics(all_text, limit=10)
 
             # Step 5: Save metadata
             documents_metadata[document_id] = {
@@ -114,8 +119,8 @@ class DocumentProcessor:
                 "status": "completed",
                 "uploaded_at": datetime.utcnow().isoformat(),
                 "processed_at": datetime.utcnow().isoformat(),
-                "top_herbs": top_herbs[:10],
-                "top_concepts": top_concepts[:10],
+                "top_keywords": top_keywords[:10],
+                "top_topics": top_topics[:10],
                 "language": "en",
             }
 
@@ -291,13 +296,6 @@ class DocumentProcessor:
                 ids=ids, texts=texts, embeddings=embeddings, metadatas=metadatas
             )
 
-    # ─── Term Extraction ───────────────────────────────────────────
-    def _extract_terms(self, text: str, term_list: List[str]) -> List[str]:
-        text_lower = text.lower()
-        found = [(t, text_lower.count(t)) for t in term_list if t in text_lower]
-        found.sort(key=lambda x: x[1], reverse=True)
-        return [t[0] for t in found if t[1] > 0]
-
     # ─── Status Helpers ────────────────────────────────────────────
     def _update_status(self, doc_id: str, status: str, progress: int,
                        filename: str, total_pages: int = 0,
@@ -334,25 +332,25 @@ class DocumentProcessor:
 
     def get_analytics(self) -> Dict:
         docs = list(documents_metadata.values())
-        all_herbs = {}
-        all_diseases = {}
+        all_keywords: Dict[str, int] = {}
+        all_topics: Dict[str, int] = {}
         total_chunks = sum(d.get("total_chunks", 0) for d in docs)
         total_pages = sum(d.get("total_pages", 0) for d in docs)
 
         for doc in docs:
-            for herb in doc.get("top_herbs", []):
-                all_herbs[herb] = all_herbs.get(herb, 0) + 1
-            for concept in doc.get("top_concepts", []):
-                all_diseases[concept] = all_diseases.get(concept, 0) + 1
+            for kw in doc.get("top_keywords", []):
+                all_keywords[kw] = all_keywords.get(kw, 0) + 1
+            for topic in doc.get("top_topics", []):
+                all_topics[topic] = all_topics.get(topic, 0) + 1
 
-        top_herbs = sorted(all_herbs.items(), key=lambda x: x[1], reverse=True)
-        top_diseases = sorted(all_diseases.items(), key=lambda x: x[1], reverse=True)
+        top_keywords = sorted(all_keywords.items(), key=lambda x: x[1], reverse=True)
+        top_topics = sorted(all_topics.items(), key=lambda x: x[1], reverse=True)
 
         return {
             "total_documents": len(docs),
             "total_chunks": total_chunks,
             "total_pages": total_pages,
-            "top_herbs": [{"herb": h, "count": c, "documents": []} for h, c in top_herbs[:10]],
-            "top_diseases": [{"concept": d, "count": c} for d, c in top_diseases[:10]],
+            "top_keywords": [{"keyword": k, "count": c, "documents": []} for k, c in top_keywords[:10]],
+            "top_topics": [{"topic": t, "count": c} for t, c in top_topics[:10]],
             "most_queried": [],
         }

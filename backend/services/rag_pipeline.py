@@ -1,42 +1,34 @@
 """
 RAG Pipeline Service
-Orchestrates retrieval-augmented generation for Ayurveda Q&A
+Orchestrates retrieval-augmented generation for general document Q&A
 """
 import time
-import re
 from typing import List, Dict, Optional, Tuple
 from loguru import logger
 
 from utils.config import settings
 from services.embeddings import EmbeddingService
 from services.vector_store import VectorStoreService
+from services.document_processor import extract_keywords, extract_topics
 
 
-# ─── Ayurveda System Prompt ────────────────────────────────────────
-SYSTEM_PROMPT = """You are AI Vaidya, an expert Ayurvedic knowledge assistant. 
-You ONLY answer questions based on the provided context from Ayurvedic texts, documents, and supplementary Web Search Results.
+# ─── General RAG System Prompt ─────────────────────────────────────
+SYSTEM_PROMPT = """You are KnowledgeRAG, a helpful and accurate AI Knowledge Assistant.
+You ONLY answer questions based on the provided context from uploaded documents and supplementary Web Search Results.
 
 Rules:
 1. ONLY use information from the provided context passages and Web Search Results.
 2. If the context doesn't contain enough information, say: "The knowledge base and web search do not contain enough information to answer this question."
 3. Always cite which document/page or web source the information comes from.
-4. Use clear, structured, educational language.
-5. When mentioning herbs or treatments, include Sanskrit terms where applicable.
-6. NEVER fabricate information or use knowledge outside the provided context.
-7. Keep answers comprehensive but focused on the question.
+4. Use clear, structured, accurate language.
+5. NEVER fabricate information or use knowledge outside the provided context.
+6. Keep answers comprehensive but focused on the question.
 
 Format your answer as:
 - Direct answer to the question
-- Key points (if multiple aspects)
-- Sanskrit terms and their meanings (if relevant)
-- Safety notes (if applicable)"""
-
-AYURVEDA_RELATED_CONCEPTS = {
-    "dosha": ["vata", "pitta", "kapha", "tridosha", "prakriti"],
-    "herb": ["ashwagandha", "turmeric", "neem", "brahmi", "tulsi"],
-    "treatment": ["panchakarma", "rasayana", "shodhana", "shamana"],
-    "concept": ["agni", "ama", "ojas", "dhatu", "srotas"],
-}
+- Key supporting points (if multiple aspects)
+- Relevant definitions or details (if applicable)
+- Source citations"""
 
 
 class RAGPipeline:
@@ -120,8 +112,8 @@ class RAGPipeline:
         # Step 5: Generate answer
         answer = await self._generate_answer(question, context, chat_history or [])
 
-        # Step 6: Extract related concepts
-        related_concepts = self._extract_related(question + " " + answer)
+        # Step 6: Extract related topics and keywords
+        related = self._extract_related(question + " " + answer)
 
         elapsed_ms = int((time.time() - start_time) * 1000)
 
@@ -131,8 +123,8 @@ class RAGPipeline:
             "confidence": confidence_level,
             "confidence_score": round(confidence, 4),
             "sources": retrieved[:top_k],
-            "related_concepts": related_concepts["concepts"][:5],
-            "related_herbs": related_concepts["herbs"][:5],
+            "related_topics": related["topics"][:5],
+            "related_keywords": related["keywords"][:5],
             "processing_time_ms": elapsed_ms,
             "tokens_used": None,
         }
@@ -166,7 +158,7 @@ class RAGPipeline:
             messages.append({"role": msg.get("role", "user"), "content": msg.get("content", "")})
 
         # User query with context
-        user_prompt = f"""Context from Ayurveda knowledge base:
+        user_prompt = f"""Context from knowledge base:
 {context}
 
 Question: {question}
@@ -192,9 +184,9 @@ Please answer based ONLY on the above context. If the information is not in the 
     def _fallback_answer(self, context: str, question: str) -> str:
         """Return structured context when no LLM is available"""
         if not context:
-            return "The uploaded Ayurveda knowledge base and web search do not contain enough information to answer this question."
+            return "The uploaded knowledge base and web search do not contain enough information to answer this question."
         return (
-            f"**Answer based on retrieved Ayurveda knowledge:**\n\n"
+            f"**Answer based on retrieved knowledge:**\n\n"
             f"The following relevant passages were found:\n\n{context[:1500]}\n\n"
             f"*Note: Configure an LLM API key (e.g., GROQ_API_KEY, OPENAI_API_KEY, or OLLAMA_API_KEY) for AI-generated answers.*"
         )
@@ -207,8 +199,8 @@ Please answer based ONLY on the above context. If the information is not in the 
             "confidence": "low",
             "confidence_score": 0.0,
             "sources": [],
-            "related_concepts": [],
-            "related_herbs": [],
+            "related_topics": [],
+            "related_keywords": [],
             "processing_time_ms": elapsed_ms,
             "tokens_used": None,
         }
@@ -223,12 +215,11 @@ Please answer based ONLY on the above context. If the information is not in the 
             return top_score, "low"
 
     def _extract_related(self, text: str) -> Dict[str, List[str]]:
-        """Extract related Ayurvedic concepts from the answer"""
-        text_lower = text.lower()
-        herbs = [h for h in AYURVEDA_RELATED_CONCEPTS["herb"] if h in text_lower]
-        concepts = [c for c in AYURVEDA_RELATED_CONCEPTS["concept"] if c in text_lower]
-        concepts += [c for c in AYURVEDA_RELATED_CONCEPTS["dosha"] if c in text_lower]
-        return {"herbs": list(set(herbs)), "concepts": list(set(concepts))}
+        """Extract salient topics and keywords from the answer"""
+        return {
+            "topics": extract_topics(text, limit=5),
+            "keywords": extract_keywords(text, limit=5),
+        }
 
     def _search_web(self, query: str) -> str:
         """Perform a web search using duckduckgo to augment the context"""
@@ -248,8 +239,8 @@ Please answer based ONLY on the above context. If the information is not in the 
             return ""
 
     def build_knowledge_graph(self, document_id: Optional[str] = None) -> Dict:
-        """Build a simple knowledge graph from stored chunks"""
-        from services.document_processor import documents_metadata, AYURVEDA_HERBS, AYURVEDA_DOSHAS, AYURVEDA_DISEASES
+        """Build a dynamic document-topic-keyword knowledge graph from uploaded documents"""
+        from services.document_processor import documents_metadata
 
         nodes = []
         edges = []
@@ -262,37 +253,35 @@ Please answer based ONLY on the above context. If the information is not in the 
                     "label": label,
                     "type": node_type,
                     "description": description,
-                    "size": 15 if node_type == "dosha" else 10,
+                    "size": 16 if node_type == "document" else 12 if node_type == "topic" else 9,
                 })
                 node_ids.add(node_id)
 
-        # Add dosha nodes
-        for dosha in ["Vata", "Pitta", "Kapha"]:
-            add_node(dosha.lower(), dosha, "dosha", f"One of the three primary doshas")
-
-        # Add herb nodes from stored documents
         for doc in documents_metadata.values():
-            if document_id and doc.get("document_id") != document_id:
+            doc_id = doc.get("document_id", "")
+            if document_id and doc_id != document_id:
                 continue
-            for herb in doc.get("top_herbs", [])[:8]:
-                herb_id = herb.replace(" ", "_")
-                add_node(herb_id, herb.title(), "herb", f"Ayurvedic herb")
-                # Connect herbs to doshas with simple heuristics
-                if herb in ["ashwagandha", "shatavari", "bala"]:
-                    edges.append({"source": herb_id, "target": "vata", "label": "balances", "weight": 1.0})
-                elif herb in ["turmeric", "neem", "amla"]:
-                    edges.append({"source": herb_id, "target": "pitta", "label": "balances", "weight": 1.0})
-                elif herb in ["guggul", "triphala", "ginger"]:
-                    edges.append({"source": herb_id, "target": "kapha", "label": "balances", "weight": 1.0})
 
-            for concept in doc.get("top_concepts", [])[:6]:
-                concept_id = concept.replace(" ", "_")
-                add_node(concept_id, concept.title(), "concept", f"Ayurvedic concept")
+            doc_node_id = f"doc_{doc_id}"
+            add_node(
+                doc_node_id,
+                doc.get("filename", "Document"),
+                "document",
+                f"{doc.get('total_pages', 0)} pages · {doc.get('total_chunks', 0)} chunks",
+            )
 
-        # Add treatment nodes
-        for treatment in ["Panchakarma", "Rasayana", "Shodhana"]:
-            add_node(treatment.lower(), treatment, "treatment")
-            for dosha in ["vata", "pitta", "kapha"]:
-                edges.append({"source": treatment.lower(), "target": dosha, "label": "treats", "weight": 0.8})
+            topic_ids = []
+            for topic in doc.get("top_topics", [])[:6]:
+                topic_id = f"topic_{topic.lower().replace(' ', '_')}"
+                add_node(topic_id, topic, "topic", "Extracted document topic")
+                edges.append({"source": doc_node_id, "target": topic_id, "label": "covers", "weight": 1.0})
+                topic_ids.append(topic_id)
+
+            for kw in doc.get("top_keywords", [])[:8]:
+                kw_id = f"kw_{kw.lower().replace(' ', '_')}"
+                add_node(kw_id, kw, "keyword", "Frequent document keyword")
+                edges.append({"source": doc_node_id, "target": kw_id, "label": "mentions", "weight": 0.9})
+                if topic_ids:
+                    edges.append({"source": topic_ids[0], "target": kw_id, "label": "related_to", "weight": 0.6})
 
         return {"nodes": nodes, "edges": edges}

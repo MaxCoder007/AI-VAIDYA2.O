@@ -5,9 +5,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
-  Send, Mic, MicOff, Volume2, VolumeX, Leaf, Loader2,
+  Send, Mic, MicOff, Volume2, Loader2,
   BookOpen, ChevronDown, ChevronUp, Trash2, Sparkles,
-  FileText, BarChart2
+  FileText
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { queryAPI, uploadAPI, ChatMessage, QueryResponse, DocumentMetadata } from "@/lib/api";
@@ -15,7 +15,7 @@ import { queryAPI, uploadAPI, ChatMessage, QueryResponse, DocumentMetadata } fro
 // ─── Confidence Badge ─────────────────────────────────────────────
 function ConfidenceBadge({ level, score }: { level: string; score: number }) {
   const cls = level === "high" ? "badge-high" : level === "medium" ? "badge-medium" : "badge-low";
-  const dot = level === "high" ? "#689f38" : level === "medium" ? "#d4a853" : "#e57373";
+  const dot = level === "high" ? "#10b981" : level === "medium" ? "#f59e0b" : "#ef4444";
   return (
     <span className={cls}>
       <span style={{ width: 6, height: 6, borderRadius: "50%", background: dot, display: "inline-block" }} />
@@ -38,7 +38,7 @@ function MessageBubble({ msg, onSpeak }: { msg: ChatMessage; onSpeak: (text: str
     >
       {/* Avatar label */}
       <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 4, paddingLeft: isUser ? 0 : 4, paddingRight: isUser ? 4 : 0 }}>
-        {isUser ? "You" : "🌿 AI Vaidya"}
+        {isUser ? "You" : "KnowledgeRAG"}
       </div>
 
       {/* Bubble */}
@@ -46,7 +46,7 @@ function MessageBubble({ msg, onSpeak }: { msg: ChatMessage; onSpeak: (text: str
         {isUser ? (
           <p style={{ margin: 0 }}>{msg.content}</p>
         ) : (
-          <div className="prose-ayurveda">
+          <div className="prose-rag">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
           </div>
         )}
@@ -69,9 +69,9 @@ function MessageBubble({ msg, onSpeak }: { msg: ChatMessage; onSpeak: (text: str
             </div>
 
             {/* Related */}
-            {(qr.related_herbs.length > 0 || qr.related_concepts.length > 0) && (
+            {(qr.related_keywords.length > 0 || qr.related_topics.length > 0) && (
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-                {[...qr.related_herbs, ...qr.related_concepts].slice(0, 6).map(t => (
+                {[...qr.related_topics, ...qr.related_keywords].slice(0, 6).map(t => (
                   <span key={t} className="tag-pill">{t}</span>
                 ))}
               </div>
@@ -134,12 +134,12 @@ function MessageBubble({ msg, onSpeak }: { msg: ChatMessage; onSpeak: (text: str
 
 // ─── Suggestions ──────────────────────────────────────────────────
 const DEFAULT_SUGGESTIONS = [
-  "What are the three doshas in Ayurveda?",
-  "How does turmeric help in wound healing?",
-  "Explain Agni — the digestive fire",
-  "Which herbs treat cough and cold?",
-  "What is Panchakarma?",
-  "Describe Ashwagandha's properties",
+  "Summarize the key points from the uploaded documents",
+  "What are the main topics covered in the knowledge base?",
+  "List the most important concepts and definitions",
+  "Compare the main findings across uploaded documents",
+  "What conclusions or recommendations are mentioned?",
+  "What key metrics, dates, or requirements appear?",
 ];
 
 // ─── Main Chat Component ──────────────────────────────────────────
@@ -250,20 +250,17 @@ function ChatPageContent() {
   const clearChat = () => { setMessages([]); window.speechSynthesis?.cancel(); };
 
   return (
-    <div  style={{
+    <div className="bg-grid" style={{
       height: "calc(100vh - 64px)",
       display: "flex",
       overflow: "hidden",
-      backgroundImage: "url('/image/chartbox.avif')",
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-      backgroundRepeat: "no-repeat",
+      backgroundColor: "var(--bg-primary)",
       position: "relative",
     }}>
       {/* ── Sidebar ─────────────────────────────────────────── */}
       <aside style={{
         width: 260, flexShrink: 0,
-        background: "rgba(7, 26, 21, 0.8)",
+        background: "rgba(9, 13, 22, 0.92)",
         borderRight: "1px solid var(--border-subtle)",
         display: "flex", flexDirection: "column",
         padding: "16px 12px",
@@ -289,8 +286,8 @@ function ChatPageContent() {
                   style={{
                     display: "flex", alignItems: "flex-start", gap: 8,
                     width: "100%", padding: "8px 10px", marginBottom: 4,
-                    background: selected ? "rgba(0,137,123,0.15)" : "transparent",
-                    border: `1px solid ${selected ? "rgba(0,137,123,0.4)" : "transparent"}`,
+                    background: selected ? "rgba(59,130,246,0.16)" : "transparent",
+                    border: `1px solid ${selected ? "rgba(59,130,246,0.45)" : "transparent"}`,
                     borderRadius: 8, cursor: "pointer", textAlign: "left",
                     transition: "all 0.15s",
                   }}
@@ -325,7 +322,7 @@ function ChatPageContent() {
                 color: "var(--text-secondary)", fontSize: "0.8rem",
                 borderRadius: 6, transition: "all 0.15s",
               }}
-              onMouseEnter={e => (e.currentTarget.style.background = "rgba(0,137,123,0.08)")}
+              onMouseEnter={e => (e.currentTarget.style.background = "rgba(59,130,246,0.08)")}
               onMouseLeave={e => (e.currentTarget.style.background = "none")}
             >
               → {q}
@@ -350,13 +347,13 @@ function ChatPageContent() {
               animate={{ opacity: 1 }}
               style={{ textAlign: "center", paddingTop: 60 }}
             >
-              <Leaf size={48} style={{ color: "var(--teal-500)", margin: "0 auto 16px", display: "block" }}
+              <Sparkles size={48} style={{ color: "var(--teal-500)", margin: "0 auto 16px", display: "block" }}
                 className="animate-float" />
-              <h2 className="heading-serif" style={{ fontSize: "1.6rem", marginBottom: 8 }}>
-                Namaste! Ask AI Vaidya
+              <h2 className="heading-display" style={{ fontSize: "1.6rem", marginBottom: 8 }}>
+                Ask KnowledgeRAG
               </h2>
               <p style={{ color: "var(--text-secondary)", maxWidth: 440, margin: "0 auto 32px", lineHeight: 1.7 }}>
-                Ask any Ayurveda question. Answers are generated exclusively from your uploaded knowledge base.
+                Ask any question about your documents. Answers are grounded in your uploaded knowledge base.
               </p>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 10, maxWidth: 700, margin: "0 auto" }}>
                 {suggestions.slice(0, 6).map(q => (
@@ -370,7 +367,7 @@ function ChatPageContent() {
                       fontSize: "0.83rem", color: "var(--text-secondary)",
                       background: "none", borderRadius: 12, transition: "all 0.2s",
                     }}
-                    onMouseEnter={e => { e.currentTarget.style.borderColor = "rgba(0,137,123,0.4)"; e.currentTarget.style.color = "var(--text-primary)"; }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = "rgba(59,130,246,0.45)"; e.currentTarget.style.color = "var(--text-primary)"; }}
                     onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--border-subtle)"; e.currentTarget.style.color = "var(--text-secondary)"; }}
                   >
                     <Sparkles size={12} style={{ color: "var(--teal-400)", marginRight: 6 }} />
@@ -390,7 +387,7 @@ function ChatPageContent() {
               <div style={{
                 display: "flex", alignItems: "center", gap: 6,
                 padding: "10px 16px",
-                background: "rgba(13, 43, 35, 0.8)",
+                background: "rgba(17, 24, 39, 0.88)",
                 border: "1px solid var(--border-subtle)",
                 borderRadius: "18px 18px 18px 4px",
               }}>
@@ -409,7 +406,7 @@ function ChatPageContent() {
         <div style={{
           borderTop: "1px solid var(--border-subtle)",
           padding: "16px 24px",
-          background: "rgba(7, 26, 21, 0.95)",
+          background: "rgba(9, 13, 22, 0.95)",
         }}>
           <div style={{
             display: "flex", alignItems: "flex-end", gap: 10,
@@ -423,7 +420,7 @@ function ChatPageContent() {
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask about doshas, herbs, treatments, Panchakarma..."
+              placeholder="Ask anything about your uploaded documents..."
               rows={1}
               style={{
                 flex: 1, background: "none", border: "none", outline: "none",
@@ -454,7 +451,7 @@ function ChatPageContent() {
                 padding: "8px 16px", borderRadius: 10, border: "none", cursor: "pointer",
                 background: input.trim() && !loading
                   ? "linear-gradient(135deg, var(--teal-600), var(--teal-800))"
-                  : "rgba(0,137,123,0.15)",
+                  : "rgba(59,130,246,0.15)",
                 color: input.trim() && !loading ? "#fff" : "var(--text-muted)",
                 transition: "all 0.2s", display: "flex", alignItems: "center", gap: 6,
                 fontWeight: 600, fontSize: "0.85rem",

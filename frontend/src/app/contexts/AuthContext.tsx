@@ -22,7 +22,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("ai_vaidya_user");
+    const storedUser = localStorage.getItem("knowledgerag_user");
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     }
@@ -32,19 +32,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = (email: string) => {
     const newUser = { email };
     setUser(newUser);
-    localStorage.setItem("ai_vaidya_user", JSON.stringify(newUser));
+    localStorage.setItem("knowledgerag_user", JSON.stringify(newUser));
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem("ai_vaidya_user");
+    localStorage.removeItem("knowledgerag_user");
     router.push("/");
   };
 
   // Skip rendering children until we have checked local storage
   if (loading) {
     return <div style={{ height: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg-primary)" }}>
-      <div style={{ width: 40, height: 40, border: "3px solid rgba(0,137,123,0.3)", borderTopColor: "var(--teal-400)", borderRadius: "50%", animation: "spin 1s linear infinite" }} />
+      <div style={{ width: 40, height: 40, border: "3px solid rgba(59,130,246,0.3)", borderTopColor: "var(--teal-400)", borderRadius: "50%", animation: "spin 1s linear infinite" }} />
     </div>;
   }
 

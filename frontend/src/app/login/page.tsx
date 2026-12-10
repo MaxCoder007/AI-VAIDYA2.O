@@ -39,7 +39,7 @@ export default function LoginPage() {
       y: 0, 
       transition: { 
         duration: 0.6, 
-        ease: "easeOut",
+        ease: "easeOut" as const,
         staggerChildren: 0.1 
       } 
     },
@@ -56,12 +56,12 @@ export default function LoginPage() {
       {/* Decorative Background Elements */}
       <div style={{
         position: "absolute", top: "10%", left: "15%", width: 400, height: 400,
-        background: "radial-gradient(circle, rgba(0, 137, 123, 0.15) 0%, transparent 70%)",
+        background: "radial-gradient(circle, rgba(59, 130, 246, 0.16) 0%, transparent 70%)",
         borderRadius: "50%", zIndex: 0, filter: "blur(60px)",
       }} className="animate-pulse-glow" />
       <div style={{
         position: "absolute", bottom: "10%", right: "15%", width: 350, height: 350,
-        background: "radial-gradient(circle, rgba(139, 195, 74, 0.1) 0%, transparent 70%)",
+        background: "radial-gradient(circle, rgba(6, 182, 212, 0.12) 0%, transparent 70%)",
         borderRadius: "50%", zIndex: 0, filter: "blur(60px)",
       }} className="animate-pulse-glow" />
 
@@ -80,13 +80,13 @@ export default function LoginPage() {
           }} />
 
           <motion.div variants={itemVariants} style={{ textAlign: "center", marginBottom: "32px" }}>
-            <h1 className="heading-serif text-gradient" style={{ fontSize: "2.5rem", marginBottom: "8px" }}>
-              {isLogin ? "Welcome Back" : "Join AI Vaidya"}
+            <h1 className="heading-display text-gradient" style={{ fontSize: "2.5rem", marginBottom: "8px" }}>
+              {isLogin ? "Welcome Back" : "Join KnowledgeRAG"}
             </h1>
             <p style={{ color: "var(--text-muted)", fontSize: "0.95rem" }}>
               {isLogin 
-                ? "Enter your Gmail ID and password to access your personalized Ayurveda insights." 
-                : "Create an account to explore the ancient wisdom of Ayurveda."}
+                ? "Enter your email and password to access your document workspace." 
+                : "Create an account to upload documents and query your knowledge base."}
             </p>
           </motion.div>
 
@@ -99,7 +99,7 @@ export default function LoginPage() {
               onClick={() => setIsLogin(true)}
               style={{
                 flex: 1, padding: "10px 0", borderRadius: "var(--radius-sm)",
-                background: isLogin ? "rgba(0, 137, 123, 0.2)" : "transparent",
+                background: isLogin ? "rgba(59, 130, 246, 0.2)" : "transparent",
                 color: isLogin ? "var(--text-primary)" : "var(--text-secondary)",
                 border: isLogin ? "1px solid var(--border-medium)" : "1px solid transparent",
                 fontWeight: 600, fontSize: "0.9rem", transition: "all 0.3s", cursor: "pointer",
@@ -112,7 +112,7 @@ export default function LoginPage() {
               onClick={() => setIsLogin(false)}
               style={{
                 flex: 1, padding: "10px 0", borderRadius: "var(--radius-sm)",
-                background: !isLogin ? "rgba(0, 137, 123, 0.2)" : "transparent",
+                background: !isLogin ? "rgba(59, 130, 246, 0.2)" : "transparent",
                 color: !isLogin ? "var(--text-primary)" : "var(--text-secondary)",
                 border: !isLogin ? "1px solid var(--border-medium)" : "1px solid transparent",
                 fontWeight: 600, fontSize: "0.9rem", transition: "all 0.3s", cursor: "pointer",
@@ -143,7 +143,7 @@ export default function LoginPage() {
                     <input 
                       type="text" 
                       className="input-field" 
-                      placeholder="Dr. Sushruta"
+                      placeholder="Alex Rivera"
                       style={{ paddingLeft: "42px" }}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -154,14 +154,14 @@ export default function LoginPage() {
 
               <div>
                 <label style={{ display: "block", fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: "8px", fontWeight: 500 }}>
-                  Gmail ID
+                  Email
                 </label>
                 <div style={{ position: "relative" }}>
                   <Mail size={18} style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
                   <input 
                     type="email" 
                     className="input-field" 
-                    placeholder="your.name@gmail.com"
+                    placeholder="you@example.com"
                     style={{ paddingLeft: "42px" }}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}

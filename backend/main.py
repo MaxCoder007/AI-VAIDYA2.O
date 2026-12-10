@@ -1,5 +1,5 @@
 """
-AI Vaidya - FastAPI Backend
+KnowledgeRAG - FastAPI Backend
 Main application entry point
 """
 import os
@@ -18,24 +18,24 @@ from routers import upload, query
 # ─── Startup / Shutdown ────────────────────────────────────────────
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("🌿 AI Vaidya starting up...")
+    logger.info("KnowledgeRAG starting up...")
     # Pre-warm embedding model and vector store
     try:
         from services.embeddings import EmbeddingService
         from services.vector_store import VectorStoreService
         emb = EmbeddingService()
         vs = VectorStoreService()
-        logger.success("✅ Embedding model and vector store ready")
+        logger.success("Embedding model and vector store ready")
     except Exception as e:
         logger.error(f"Startup warning: {e}")
     yield
-    logger.info("🌿 AI Vaidya shutting down...")
+    logger.info("KnowledgeRAG shutting down...")
 
 
 # ─── App Instance ──────────────────────────────────────────────────
 app = FastAPI(
-    title="AI Vaidya API",
-    description="Intelligent Ayurveda Q&A Assistant powered by RAG",
+    title="KnowledgeRAG API",
+    description="General-Purpose Retrieval-Augmented Generation (RAG) API for Document Q&A",
     version=settings.app_version,
     docs_url="/docs",
     redoc_url="/redoc",
@@ -59,7 +59,7 @@ app.include_router(query.router, prefix="/api/v1")
 # ─── Health Check ─────────────────────────────────────────────────
 @app.get("/", tags=["Health"])
 async def root():
-    return {"message": "AI Vaidya API is running 🌿", "version": settings.app_version}
+    return {"message": "KnowledgeRAG API is running", "version": settings.app_version}
 
 
 @app.get("/api/v1/health", tags=["Health"])

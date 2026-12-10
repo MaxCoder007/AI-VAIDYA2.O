@@ -1,5 +1,5 @@
 """
-Pydantic schemas for AI Vaidya API
+Pydantic schemas for KnowledgeRAG API
 """
 from pydantic import BaseModel, Field
 from typing import Optional, List, Dict, Any
@@ -52,8 +52,8 @@ class DocumentMetadata(BaseModel):
     status: DocumentStatus
     uploaded_at: datetime
     processed_at: Optional[datetime] = None
-    top_herbs: List[str] = []
-    top_concepts: List[str] = []
+    top_keywords: List[str] = []
+    top_topics: List[str] = []
     language: str = "en"
 
 
@@ -93,8 +93,8 @@ class QueryResponse(BaseModel):
     confidence: ConfidenceLevel
     confidence_score: float = Field(ge=0.0, le=1.0)
     sources: List[SourceChunk]
-    related_concepts: List[str] = []
-    related_herbs: List[str] = []
+    related_topics: List[str] = []
+    related_keywords: List[str] = []
     processing_time_ms: int
     tokens_used: Optional[int] = None
 
@@ -103,7 +103,7 @@ class QueryResponse(BaseModel):
 class GraphNode(BaseModel):
     id: str
     label: str
-    type: str  # herb | disease | dosha | treatment | concept
+    type: str  # document | topic | keyword
     description: Optional[str] = None
     size: int = 10
 
@@ -122,14 +122,14 @@ class KnowledgeGraphResponse(BaseModel):
 
 
 # ─── Analytics ─────────────────────────────────────────────────────
-class HerbFrequency(BaseModel):
-    herb: str
+class KeywordFrequency(BaseModel):
+    keyword: str
     count: int
     documents: List[str]
 
 
-class ConceptFrequency(BaseModel):
-    concept: str
+class TopicFrequency(BaseModel):
+    topic: str
     count: int
 
 
@@ -138,9 +138,8 @@ class DocumentAnalytics(BaseModel):
     document_name: str
     total_pages: int
     total_chunks: int
-    top_herbs: List[HerbFrequency]
-    top_diseases: List[ConceptFrequency]
-    top_doshas: List[ConceptFrequency]
+    top_keywords: List[KeywordFrequency]
+    top_topics: List[TopicFrequency]
     language_distribution: Dict[str, float] = {}
     avg_chunk_length: float = 0
 
@@ -149,8 +148,8 @@ class GlobalAnalytics(BaseModel):
     total_documents: int
     total_chunks: int
     total_pages: int
-    top_herbs: List[HerbFrequency]
-    top_diseases: List[ConceptFrequency]
+    top_keywords: List[KeywordFrequency]
+    top_topics: List[TopicFrequency]
     most_queried: List[str] = []
 
 

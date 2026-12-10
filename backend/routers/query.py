@@ -23,7 +23,7 @@ embedder = EmbeddingService()
 
 @router.post("/ask", response_model=QueryResponse)
 async def ask_question(request: QueryRequest):
-    """Ask an Ayurveda question and get a RAG-powered answer"""
+    """Ask a question and get a RAG-powered answer from uploaded documents"""
     if not request.question.strip():
         raise HTTPException(status_code=400, detail="Question cannot be empty")
 
@@ -58,8 +58,8 @@ async def ask_question(request: QueryRequest):
             confidence=confidence_map.get(result["confidence"], ConfidenceLevel.LOW),
             confidence_score=result["confidence_score"],
             sources=sources,
-            related_concepts=result.get("related_concepts", []),
-            related_herbs=result.get("related_herbs", []),
+            related_topics=result.get("related_topics", []),
+            related_keywords=result.get("related_keywords", []),
             processing_time_ms=result["processing_time_ms"],
             tokens_used=result.get("tokens_used"),
         )
@@ -108,7 +108,7 @@ async def semantic_search(request: SearchRequest):
 
 @router.get("/knowledge-graph", response_model=KnowledgeGraphResponse)
 async def get_knowledge_graph(document_id: Optional[str] = Query(None)):
-    """Get Ayurveda knowledge graph nodes and edges"""
+    """Get document knowledge graph nodes and edges"""
     try:
         graph = rag.build_knowledge_graph(document_id=document_id)
         nodes = [GraphNode(**n) for n in graph["nodes"]]
@@ -121,18 +121,24 @@ async def get_knowledge_graph(document_id: Optional[str] = Query(None)):
 
 @router.get("/suggest")
 async def get_suggestions():
-    """Get example question suggestions"""
-    return {
-        "suggestions": [
-            "What are the three doshas in Ayurveda?",
-            "How does turmeric help in wound healing?",
-            "What are the properties of Ashwagandha?",
-            "Explain the concept of Agni in Ayurveda",
-            "Which herbs are useful for cough and cold?",
-            "What is Panchakarma therapy?",
-            "How does Ayurveda describe digestion?",
-            "What are the three Gunas in Ayurveda?",
-            "What is the role of Ojas in health?",
-            "How is Triphala used in Ayurvedic medicine?",
-        ]
-    }
+    """Get example question suggestions grounded in uploaded documents when available"""
+    from services.document_processor import documents_metadata
+
+    suggestions = []
+    for doc in list(documents_metadata.values())[:3]:
+        for topic in doc.get("top_topics", [])[:2]:
+            suggestions.append(f"What does {doc['filename']} say about {topic}?")
+
+    defaults = [
+        "Summarize the key points from the uploaded documents",
+        "What are the main topics covered in the knowledge base?",
+        "List the most important concepts and definitions",
+        "Compare the main findings across uploaded documents",
+        "What conclusions or recommendations are mentioned?",
+        "What key metrics, dates, or requirements appear in the documents?",
+    ]
+    for item in defaults:
+        if item not in suggestions:
+            suggestions.append(item)
+
+    return {"suggestions": suggestions[:8]}

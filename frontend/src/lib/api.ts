@@ -1,5 +1,5 @@
 /**
- * AI Vaidya - API Client
+ * KnowledgeRAG - API Client
  * Centralized Axios instance for all backend calls
  */
 import axios from "axios";
@@ -95,8 +95,8 @@ export interface DocumentMetadata {
   status: "pending" | "processing" | "completed" | "failed";
   uploaded_at: string;
   processed_at?: string;
-  top_herbs: string[];
-  top_concepts: string[];
+  top_keywords: string[];
+  top_topics: string[];
 }
 
 export interface SourceChunk {
@@ -114,8 +114,8 @@ export interface QueryResponse {
   confidence: "high" | "medium" | "low";
   confidence_score: number;
   sources: SourceChunk[];
-  related_concepts: string[];
-  related_herbs: string[];
+  related_topics: string[];
+  related_keywords: string[];
   processing_time_ms: number;
 }
 
@@ -131,7 +131,7 @@ export interface SearchResult {
 export interface GraphNode {
   id: string;
   label: string;
-  type: "herb" | "disease" | "dosha" | "treatment" | "concept";
+  type: "document" | "topic" | "keyword";
   description?: string;
   size: number;
 }

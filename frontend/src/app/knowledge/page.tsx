@@ -2,8 +2,8 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
-  Database, FileText, Hash, BookOpen, TrendingUp,
-  Leaf, Activity, RefreshCw, ExternalLink
+  Database, FileText, Hash, BookOpen,
+  Sparkles, Activity, RefreshCw, ExternalLink
 } from "lucide-react";
 import Link from "next/link";
 import { uploadAPI, DocumentMetadata } from "@/lib/api";
@@ -12,8 +12,8 @@ interface Analytics {
   total_documents: number;
   total_chunks: number;
   total_pages: number;
-  top_herbs: Array<{ herb: string; count: number }>;
-  top_diseases: Array<{ concept: string; count: number }>;
+  top_keywords: Array<{ keyword: string; count: number }>;
+  top_topics: Array<{ topic: string; count: number }>;
 }
 
 function StatCard({ icon: Icon, label, value, color }: any) {
@@ -28,7 +28,7 @@ function StatCard({ icon: Icon, label, value, color }: any) {
         <Icon size={22} style={{ color }} />
       </div>
       <div>
-        <div style={{ fontSize: "1.6rem", fontWeight: 700, fontFamily: "var(--font-playfair)", color: "var(--text-primary)" }}>
+        <div style={{ fontSize: "1.6rem", fontWeight: 700, fontFamily: "var(--font-display)", color: "var(--text-primary)" }}>
           {value}
         </div>
         <div style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>{label}</div>
@@ -69,8 +69,9 @@ export default function KnowledgePage() {
   useEffect(() => { load(); }, []);
 
   const nodeTypeColor: Record<string, string> = {
-    dosha: "#00897b", herb: "#689f38",
-    treatment: "#d4a853", concept: "#7986cb", disease: "#e57373",
+    document: "#3b82f6",
+    topic: "#06b6d4",
+    keyword: "#10b981",
   };
 
   return (
@@ -78,11 +79,11 @@ export default function KnowledgePage() {
       <div className="main-content">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 32 }}>
           <div>
-            <h1 className="heading-serif" style={{ fontSize: "2rem", marginBottom: 6 }}>
+            <h1 className="heading-display" style={{ fontSize: "2rem", marginBottom: 6 }}>
               <span className="text-gradient">Knowledge Base</span> Dashboard
             </h1>
             <p style={{ color: "var(--text-secondary)" }}>
-              Overview of your uploaded Ayurveda document corpus
+              Overview of your uploaded document corpus
             </p>
           </div>
           <div style={{ display: "flex", gap: 10 }}>
@@ -107,17 +108,17 @@ export default function KnowledgePage() {
               animate={{ opacity: 1, y: 0 }}
               style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 16, marginBottom: 32 }}
             >
-              <StatCard icon={FileText} label="Documents" value={analytics?.total_documents ?? 0} color="#00897b" />
-              <StatCard icon={Hash} label="Chunks Indexed" value={analytics?.total_chunks?.toLocaleString() ?? 0} color="#689f38" />
-              <StatCard icon={BookOpen} label="Pages Processed" value={analytics?.total_pages?.toLocaleString() ?? 0} color="#d4a853" />
-              <StatCard icon={Activity} label="Top Herbs Found" value={analytics?.top_herbs?.length ?? 0} color="#7986cb" />
+              <StatCard icon={FileText} label="Documents" value={analytics?.total_documents ?? 0} color="#3b82f6" />
+              <StatCard icon={Hash} label="Chunks Indexed" value={analytics?.total_chunks?.toLocaleString() ?? 0} color="#10b981" />
+              <StatCard icon={BookOpen} label="Pages Processed" value={analytics?.total_pages?.toLocaleString() ?? 0} color="#06b6d4" />
+              <StatCard icon={Activity} label="Top Keywords Found" value={analytics?.top_keywords?.length ?? 0} color="#818cf8" />
             </motion.div>
 
             <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 24 }}>
               {/* Document Table */}
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>
                 <div className="glass-card" style={{ padding: 24 }}>
-                  <h2 style={{ fontFamily: "var(--font-playfair)", fontSize: "1.1rem", marginBottom: 18, color: "var(--teal-300)" }}>
+                  <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.1rem", marginBottom: 18, color: "var(--teal-300)" }}>
                     Uploaded Documents
                   </h2>
                   {documents.length === 0 ? (
@@ -133,7 +134,7 @@ export default function KnowledgePage() {
                       <table style={{ width: "100%", borderCollapse: "collapse" }}>
                         <thead>
                           <tr style={{ borderBottom: "1px solid var(--border-subtle)" }}>
-                            {["Document", "Pages", "Chunks", "Herbs", "Status", "Action"].map(h => (
+                            {["Document", "Pages", "Chunks", "Keywords", "Status", "Action"].map(h => (
                               <th key={h} style={{ padding: "8px 12px", textAlign: "left", fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
                                 {h}
                               </th>
@@ -161,11 +162,11 @@ export default function KnowledgePage() {
                               <td style={{ padding: "12px", fontSize: "0.85rem", color: "var(--text-secondary)" }}>{doc.total_chunks}</td>
                               <td style={{ padding: "12px" }}>
                                 <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                                  {doc.top_herbs.slice(0, 2).map(h => (
-                                    <span key={h} className="tag-pill" style={{ fontSize: "0.7rem", padding: "2px 8px" }}>{h}</span>
+                                  {(doc.top_keywords || []).slice(0, 2).map(k => (
+                                    <span key={k} className="tag-pill" style={{ fontSize: "0.7rem", padding: "2px 8px" }}>{k}</span>
                                   ))}
-                                  {doc.top_herbs.length > 2 && (
-                                    <span className="tag-pill" style={{ fontSize: "0.7rem", padding: "2px 8px" }}>+{doc.top_herbs.length - 2}</span>
+                                  {(doc.top_keywords || []).length > 2 && (
+                                    <span className="tag-pill" style={{ fontSize: "0.7rem", padding: "2px 8px" }}>+{doc.top_keywords.length - 2}</span>
                                   )}
                                 </div>
                               </td>
@@ -173,8 +174,8 @@ export default function KnowledgePage() {
                                 <span style={{
                                   fontSize: "0.72rem", fontWeight: 600, padding: "3px 8px",
                                   borderRadius: 999,
-                                  background: doc.status === "completed" ? "rgba(104,159,56,0.15)" : "rgba(212,168,83,0.15)",
-                                  color: doc.status === "completed" ? "#8bc34a" : "#d4a853",
+                                  background: doc.status === "completed" ? "rgba(16,185,129,0.15)" : "rgba(245,158,11,0.15)",
+                                  color: doc.status === "completed" ? "#34d399" : "#fcd34d",
                                 }}>
                                   {doc.status}
                                 </span>
@@ -195,19 +196,19 @@ export default function KnowledgePage() {
 
               {/* Right Column */}
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                {/* Top Herbs */}
+                {/* Top Keywords */}
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }}>
                   <div className="glass-card" style={{ padding: 20 }}>
-                    <h2 style={{ fontFamily: "var(--font-playfair)", fontSize: "1rem", marginBottom: 14, color: "var(--teal-300)" }}>
-                      <Leaf size={14} style={{ display: "inline", marginRight: 6 }} />
-                      Most Frequent Herbs
+                    <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1rem", marginBottom: 14, color: "var(--teal-300)" }}>
+                      <Sparkles size={14} style={{ display: "inline", marginRight: 6 }} />
+                      Most Frequent Keywords
                     </h2>
-                    {(analytics?.top_herbs || []).slice(0, 8).map(({ herb, count }, i) => (
-                      <div key={herb} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                    {(analytics?.top_keywords || []).slice(0, 8).map(({ keyword, count }, i) => (
+                      <div key={keyword} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
                         <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", width: 16, textAlign: "right" }}>{i+1}</span>
                         <div style={{ flex: 1 }}>
                           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 2 }}>
-                            <span style={{ fontSize: "0.83rem", color: "var(--text-secondary)", textTransform: "capitalize" }}>{herb}</span>
+                            <span style={{ fontSize: "0.83rem", color: "var(--text-secondary)", textTransform: "capitalize" }}>{keyword}</span>
                             <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>{count}</span>
                           </div>
                           <div className="progress-bar">
@@ -216,8 +217,8 @@ export default function KnowledgePage() {
                         </div>
                       </div>
                     ))}
-                    {(!analytics?.top_herbs?.length) && (
-                      <p style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Upload documents to see herb analytics</p>
+                    {(!analytics?.top_keywords?.length) && (
+                      <p style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Upload documents to see keyword analytics</p>
                     )}
                   </div>
                 </motion.div>
@@ -225,7 +226,7 @@ export default function KnowledgePage() {
                 {/* Knowledge Graph Legend */}
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
                   <div className="glass-card" style={{ padding: 20 }}>
-                    <h2 style={{ fontFamily: "var(--font-playfair)", fontSize: "1rem", marginBottom: 14, color: "var(--teal-300)" }}>
+                    <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1rem", marginBottom: 14, color: "var(--teal-300)" }}>
                       Knowledge Graph
                     </h2>
                     <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginBottom: 12 }}>
@@ -242,9 +243,6 @@ export default function KnowledgePage() {
                         </div>
                       ))}
                     </div>
-                    <Link href="/knowledge/graph" className="btn-secondary" style={{ marginTop: 16, fontSize: "0.82rem", padding: "8px 14px", display: "flex", justifyContent: "center" }}>
-                      View Full Graph →
-                    </Link>
                   </div>
                 </motion.div>
               </div>

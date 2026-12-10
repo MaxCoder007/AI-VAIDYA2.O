@@ -5,7 +5,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: ai-vaidya-backend
+    container_name: knowledgerag-backend
     ports:
       - "8000:8000"
     volumes:
@@ -24,13 +24,13 @@ services:
       - ALLOWED_ORIGINS=http://localhost:3000
     restart: unless-stopped
     networks:
-      - vaidya-net
+      - rag-net
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: ai-vaidya-frontend
+    container_name: knowledgerag-frontend
     ports:
       - "3000:3000"
     environment:
@@ -39,8 +39,8 @@ services:
       - backend
     restart: unless-stopped
     networks:
-      - vaidya-net
+      - rag-net
 
 networks:
-  vaidya-net:
+  rag-net:
     driver: bridge

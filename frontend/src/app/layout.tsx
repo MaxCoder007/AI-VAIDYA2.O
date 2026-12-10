@@ -1,32 +1,19 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "./contexts/AuthContext";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "AI Vaidya – Intelligent Ayurveda Q&A Assistant",
+  title: "KnowledgeRAG – Intelligent Document Q&A Assistant",
   description:
-    "AI-powered Ayurvedic knowledge assistant. Upload classical texts and get grounded, citation-backed answers from the ancient wisdom of Ayurveda.",
+    "General-purpose Retrieval-Augmented Generation (RAG) assistant. Upload documents and get grounded, citation-backed answers from your knowledge base.",
   keywords: [
-    "Ayurveda", "AI", "RAG", "knowledge base", "herbal medicine",
-    "dosha", "vaidya", "natural healing",
+    "RAG", "AI", "Document Q&A", "knowledge base", "semantic search",
+    "vector database", "LLM", "citations",
   ],
   openGraph: {
-    title: "AI Vaidya",
-    description: "Intelligent Ayurveda Q&A Assistant powered by RAG",
+    title: "KnowledgeRAG",
+    description: "Intelligent Document Q&A Assistant powered by RAG",
     type: "website",
   },
 };
@@ -37,21 +24,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="en">
       <body className="antialiased">
         <Toaster
           position="top-right"
           toastOptions={{
             style: {
-              background: "rgba(15, 30, 25, 0.95)",
-              color: "#e8f5e9",
-              border: "1px solid rgba(104, 159, 56, 0.3)",
+              background: "rgba(17, 24, 39, 0.95)",
+              color: "#f1f5f9",
+              border: "1px solid rgba(59, 130, 246, 0.3)",
               borderRadius: "12px",
               backdropFilter: "blur(10px)",
-              fontFamily: "var(--font-inter)",
+              fontFamily: "var(--font-sans)",
             },
-            success: { iconTheme: { primary: "#689f38", secondary: "#fff" } },
-            error: { iconTheme: { primary: "#e57373", secondary: "#fff" } },
+            success: { iconTheme: { primary: "#10b981", secondary: "#fff" } },
+            error: { iconTheme: { primary: "#ef4444", secondary: "#fff" } },
           }}
         />
         <AuthProvider>

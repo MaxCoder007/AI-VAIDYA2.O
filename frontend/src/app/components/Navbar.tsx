@@ -3,14 +3,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Leaf, MessageCircle, Upload, Database, Info,
+  Sparkles, MessageCircle, Upload, Database, Info,
   Search, Menu, X, LogIn, LogOut, User
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 
 const navItems = [
-  { href: "/", label: "Home", icon: Leaf },
+  { href: "/", label: "Home", icon: Sparkles },
   { href: "/chat", label: "Ask AI", icon: MessageCircle },
   { href: "/upload", label: "Upload", icon: Upload },
   { href: "/knowledge", label: "Knowledge Base", icon: Database },
@@ -26,9 +26,9 @@ export default function Navbar() {
   return (
     <nav
       style={{
-        background: "rgba(7, 26, 21, 0.85)",
+        background: "rgba(9, 13, 22, 0.88)",
         backdropFilter: "blur(20px)",
-        borderBottom: "1px solid rgba(0, 137, 123, 0.2)",
+        borderBottom: "1px solid rgba(59, 130, 246, 0.2)",
         position: "sticky",
         top: 0,
         zIndex: 100,
@@ -40,26 +40,26 @@ export default function Navbar() {
           <Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{
               width: 38, height: 38,
-              background: "linear-gradient(135deg, #00897b, #558b2f)",
+              background: "linear-gradient(135deg, #2563eb, #06b6d4)",
               borderRadius: 10,
               display: "flex", alignItems: "center", justifyContent: "center",
-              boxShadow: "0 0 16px rgba(0, 137, 123, 0.4)",
+              boxShadow: "0 0 16px rgba(59, 130, 246, 0.4)",
             }}>
-              <Leaf size={20} color="#fff" />
+              <Sparkles size={20} color="#fff" />
             </div>
             <div>
               <span style={{
-                fontFamily: "var(--font-playfair, serif)",
+                fontFamily: "var(--font-display, sans-serif)",
                 fontWeight: 700,
                 fontSize: "1.15rem",
-                background: "linear-gradient(135deg, #80cbc4, #8bc34a)",
+                background: "linear-gradient(135deg, #60a5fa, #38bdf8)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
               }}>
-                AI Vaidya
+                KnowledgeRAG
               </span>
               <div style={{ fontSize: "0.65rem", color: "var(--text-muted)", marginTop: -2, letterSpacing: "0.1em" }}>
-                AYURVEDA Q&A
+                DOCUMENT Q&A
               </div>
             </div>
           </Link>
@@ -82,20 +82,20 @@ export default function Navbar() {
             <div style={{
               display: "flex", alignItems: "center", gap: 6,
               padding: "6px 12px",
-              background: "rgba(104, 159, 56, 0.1)",
-              border: "1px solid rgba(104, 159, 56, 0.3)",
+              background: "rgba(16, 185, 129, 0.1)",
+              border: "1px solid rgba(16, 185, 129, 0.3)",
               borderRadius: 999,
             }}>
               <div style={{
                 width: 7, height: 7, borderRadius: "50%",
-                background: "#689f38",
-                boxShadow: "0 0 6px #689f38",
+                background: "#10b981",
+                boxShadow: "0 0 6px #10b981",
               }} />
-              <span style={{ fontSize: "0.75rem", color: "#8bc34a", fontWeight: 600 }}>Live</span>
+              <span style={{ fontSize: "0.75rem", color: "#34d399", fontWeight: 600 }}>Live</span>
             </div>
             {user ? (
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--text-secondary)", fontSize: "0.85rem", background: "rgba(0,137,123,0.1)", padding: "4px 12px", borderRadius: 999, border: "1px solid var(--border-subtle)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--text-secondary)", fontSize: "0.85rem", background: "rgba(59,130,246,0.1)", padding: "4px 12px", borderRadius: 999, border: "1px solid var(--border-subtle)" }}>
                   <User size={14} />
                   {user.email.split('@')[0]}
                 </div>
@@ -129,8 +129,8 @@ export default function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             style={{
-              background: "rgba(7, 26, 21, 0.98)",
-              borderTop: "1px solid rgba(0, 137, 123, 0.15)",
+              background: "rgba(9, 13, 22, 0.98)",
+              borderTop: "1px solid rgba(59, 130, 246, 0.15)",
               padding: "12px 24px 20px",
             }}
           >

@@ -128,8 +128,8 @@ export default function UploadPage() {
   };
 
   const statusColor: Record<string, string> = {
-    uploading: "#d4a853", processing: "#00897b",
-    completed: "#689f38", failed: "#e57373",
+    uploading: "#f59e0b", processing: "#3b82f6",
+    completed: "#10b981", failed: "#ef4444",
   };
 
   const statusLabel: Record<string, string> = {
@@ -138,24 +138,14 @@ export default function UploadPage() {
   };
 
   return (
-    <div
-          className="page-container bg-grid relative min-h-screen"
-          style={{
-            backgroundImage: "url('/image/ayurveda.webp')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        >
-          {/* ADD THIS NEW LINE RIGHT HERE */}
-     <div className="absolute inset-0 bg-black/60" />
-     <div className="relative z-10" />   
+    <div className="page-container bg-grid" style={{ minHeight: "100vh", backgroundColor: "var(--bg-primary)" }}>
       <div className="main-content" style={{ maxWidth: 1100 }}>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-          <h1 className="heading-serif" style={{ fontSize: "2rem", marginBottom: 8 }}>
+          <h1 className="heading-display" style={{ fontSize: "2rem", marginBottom: 8 }}>
             Upload <span className="text-gradient">Knowledge Base</span>
           </h1>
           <p style={{ color: "var(--text-secondary)", marginBottom: 32 }}>
-            Add Ayurvedic texts, research papers, or any PDF. The AI will answer only from these documents.
+            Add PDFs, Word documents, text files, or scanned images. The AI will answer based on your uploaded documents.
           </p>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: 24 }}>
@@ -170,7 +160,7 @@ export default function UploadPage() {
                     style={{ color: isDragActive ? "var(--teal-400)" : "var(--text-muted)", margin: "0 auto 16px", display: "block" }}
                   />
                   <h3 style={{ fontSize: "1.1rem", fontWeight: 600, marginBottom: 8, color: "var(--text-primary)" }}>
-                    {isDragActive ? "Drop files here..." : "Drag & drop Ayurveda documents"}
+                    {isDragActive ? "Drop files here..." : "Drag & drop documents"}
                   </h3>
                   <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", marginBottom: 16 }}>
                     or click to browse files
@@ -238,7 +228,7 @@ export default function UploadPage() {
                           </>
                         )}
                         {upload.status === "completed" && (
-                          <div style={{ fontSize: "0.8rem", color: "#8bc34a", marginTop: 4 }}>
+                          <div style={{ fontSize: "0.8rem", color: "#34d399", marginTop: 4 }}>
                             ✓ {upload.pages} pages · {upload.chunks} chunks indexed
                           </div>
                         )}
@@ -258,11 +248,11 @@ export default function UploadPage() {
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               {/* Info card */}
               <div className="glass-card" style={{ padding: 20 }}>
-                <h3 style={{ fontFamily: "var(--font-playfair)", fontSize: "1rem", marginBottom: 12, color: "var(--teal-300)" }}>
+                <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1rem", marginBottom: 12, color: "var(--teal-300)" }}>
                   Processing Pipeline
                 </h3>
                 {[
-                  "1. Text extracted from PDF",
+                  "1. Text extracted from document",
                   "2. Content cleaned & split",
                   "3. Embeddings generated",
                   "4. Stored in ChromaDB",
@@ -278,7 +268,7 @@ export default function UploadPage() {
               {/* Document count */}
               <div className="glass-card" style={{ padding: 20 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                  <h3 style={{ fontFamily: "var(--font-playfair)", fontSize: "1rem", color: "var(--teal-300)" }}>
+                  <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1rem", color: "var(--teal-300)" }}>
                     Processed ({documents.filter(d => d.status === "completed").length})
                   </h3>
                   <button onClick={loadDocuments} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}>

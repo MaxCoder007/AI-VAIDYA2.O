@@ -1,22 +1,22 @@
 "use client";
 import { motion } from "framer-motion";
-import { Leaf, Code2, Database, Brain, Shield, Zap, BookOpen } from "lucide-react";
+import { Sparkles, Code2, Database, Brain, Shield, Zap, BookOpen } from "lucide-react";
 import Link from "next/link";
 
 const techStack = [
-  { category: "Frontend", items: ["Next.js 14 (App Router)", "TypeScript", "Tailwind CSS", "Framer Motion", "React Dropzone"] },
+  { category: "Frontend", items: ["Next.js (App Router)", "TypeScript", "Tailwind CSS", "Framer Motion", "React Dropzone"] },
   { category: "Backend", items: ["FastAPI (Python)", "Uvicorn ASGI", "Pydantic v2", "Python-Multipart"] },
-  { category: "AI / NLP", items: ["sentence-transformers/all-MiniLM-L6-v2", "LangChain (RAG)", "Groq API (LLaMA3)", "ChromaDB Vector DB"] },
+  { category: "AI / NLP", items: ["sentence-transformers/all-MiniLM-L6-v2", "Groq / OpenAI / Ollama", "ChromaDB Vector DB", "DuckDuckGo Web Search"] },
   { category: "Document Processing", items: ["PyMuPDF (PDF extraction)", "python-docx (DOCX)", "pytesseract (OCR)", "Semantic chunking"] },
 ];
 
 const architectureSteps = [
-  { step: "1", icon: BookOpen, title: "Document Ingestion", desc: "User uploads PDF/TXT/DOCX. Text extracted page by page using PyMuPDF." },
-  { step: "2", icon: Code2, title: "Preprocessing", desc: "Text cleaned, deduplicated, and split into 800-char overlapping semantic chunks." },
-  { step: "3", icon: Brain, title: "Embedding Generation", desc: "Each chunk embedded with sentence-transformers (all-MiniLM-L6-v2, 384-dim)." },
-  { step: "4", icon: Database, title: "Vector Storage", desc: "Embeddings stored in ChromaDB with cosine similarity indexing and metadata." },
-  { step: "5", icon: Zap, title: "Semantic Retrieval", desc: "User query embedded → top-k chunks retrieved by cosine similarity." },
-  { step: "6", icon: Shield, title: "Grounded Generation", desc: "Retrieved context injected into LLM prompt. LLaMA3 via Groq generates citation-backed answer." },
+  { step: "1", icon: BookOpen, title: "Document Ingestion", desc: "Upload PDF, TXT, DOCX, or images. Text is extracted cleanly page by page." },
+  { step: "2", icon: Code2, title: "Preprocessing", desc: "Text is cleaned, translated if needed, and split into 800-char overlapping semantic chunks." },
+  { step: "3", icon: Brain, title: "Embedding Generation", desc: "Each chunk is embedded with sentence-transformers (all-MiniLM-L6-v2, 384-dim)." },
+  { step: "4", icon: Database, title: "Vector Storage", desc: "Embeddings are stored in ChromaDB with cosine similarity indexing and metadata." },
+  { step: "5", icon: Zap, title: "Semantic Retrieval", desc: "User query is embedded and matched against top-k chunks by cosine similarity." },
+  { step: "6", icon: Shield, title: "Grounded Generation", desc: "Retrieved context is injected into the LLM prompt (Groq, OpenAI, or Ollama) to generate cited answers." },
 ];
 
 export default function AboutPage() {
@@ -27,40 +27,37 @@ export default function AboutPage() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={{ textAlign: "center", padding: "40px 0 60px" }}>
           <div style={{
             width: 72, height: 72,
-            background: "linear-gradient(135deg, #00897b, #558b2f)",
+            background: "linear-gradient(135deg, #2563eb, #06b6d4)",
             borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center",
-            margin: "0 auto 20px", boxShadow: "0 0 32px rgba(0,137,123,0.4)",
+            margin: "0 auto 20px", boxShadow: "0 0 32px rgba(59,130,246,0.4)",
           }}>
-            <Leaf size={36} color="#fff" />
+            <Sparkles size={36} color="#fff" />
           </div>
-          <h1 className="heading-serif" style={{ fontSize: "2.5rem", marginBottom: 12 }}>
-            About <span className="text-gradient">AI Vaidya</span>
+          <h1 className="heading-display" style={{ fontSize: "2.5rem", marginBottom: 12 }}>
+            About <span className="text-gradient">KnowledgeRAG</span>
           </h1>
           <p style={{ fontSize: "1.05rem", color: "var(--text-secondary)", maxWidth: 600, margin: "0 auto", lineHeight: 1.75 }}>
-            An intelligent, domain-specific Retrieval-Augmented Generation (RAG) assistant
-            for Ayurvedic knowledge, built for the hackathon.
+            A general-purpose Retrieval-Augmented Generation (RAG) assistant for querying your own documents with verifiable citations.
           </p>
         </motion.div>
 
         {/* Problem Statement */}
         <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="glass-card" style={{ padding: 32, marginBottom: 32 }}>
-          <h2 className="heading-serif" style={{ fontSize: "1.4rem", marginBottom: 12, color: "var(--teal-300)" }}>
-            The Problem
+          <h2 className="heading-display" style={{ fontSize: "1.4rem", marginBottom: 12, color: "var(--teal-300)" }}>
+            Why KnowledgeRAG
           </h2>
           <p style={{ color: "var(--text-secondary)", lineHeight: 1.75 }}>
-            Ayurveda has thousands of years of documented knowledge across classical Samhitas, research papers,
-            and monographs. However, this wisdom is often inaccessible — locked in dense Sanskrit texts or
-            scattered PDFs that generic AI models cannot reliably query without hallucinating.
+            Valuable knowledge often lives across hundreds of pages of PDFs, manuals, reports, and notes that generic
+            AI chatbots cannot access or accurately cite without guessing.
             <br /><br />
-            AI Vaidya solves this by creating a <strong style={{ color: "var(--text-gold)" }}>closed-domain RAG system</strong> where
-            every answer is grounded exclusively in documents YOU upload. No internet. No hallucinations.
-            Full citations.
+            KnowledgeRAG solves this with a <strong style={{ color: "var(--text-gold)" }}>grounded RAG pipeline</strong> where
+            every answer is retrieved from documents YOU upload, complete with source filenames, page numbers, and confidence scores.
           </p>
         </motion.div>
 
         {/* RAG Architecture */}
         <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} style={{ marginBottom: 40 }}>
-          <h2 className="heading-serif" style={{ fontSize: "1.5rem", marginBottom: 24, textAlign: "center" }}>
+          <h2 className="heading-display" style={{ fontSize: "1.5rem", marginBottom: 24, textAlign: "center" }}>
             RAG Architecture
           </h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 16 }}>
@@ -76,14 +73,14 @@ export default function AboutPage() {
               >
                 <div style={{
                   position: "absolute", top: 16, right: 16,
-                  fontSize: "2rem", fontFamily: "var(--font-playfair)",
-                  color: "rgba(0,137,123,0.15)", fontWeight: 700,
+                  fontSize: "2rem", fontFamily: "var(--font-display)",
+                  color: "rgba(59,130,246,0.18)", fontWeight: 700,
                 }}>
                   {step}
                 </div>
                 <div style={{
                   width: 36, height: 36, borderRadius: 10,
-                  background: "rgba(0,137,123,0.15)", border: "1px solid rgba(0,137,123,0.3)",
+                  background: "rgba(59,130,246,0.15)", border: "1px solid rgba(59,130,246,0.3)",
                   display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 12,
                 }}>
                   <Icon size={18} style={{ color: "var(--teal-300)" }} />
@@ -99,7 +96,7 @@ export default function AboutPage() {
 
         {/* Tech Stack */}
         <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} style={{ marginBottom: 40 }}>
-          <h2 className="heading-serif" style={{ fontSize: "1.5rem", marginBottom: 24, textAlign: "center" }}>
+          <h2 className="heading-display" style={{ fontSize: "1.5rem", marginBottom: 24, textAlign: "center" }}>
             Technology Stack
           </h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 16 }}>
@@ -121,7 +118,7 @@ export default function AboutPage() {
 
         {/* Key Features */}
         <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="glass-card" style={{ padding: 32, marginBottom: 32 }}>
-          <h2 className="heading-serif" style={{ fontSize: "1.4rem", marginBottom: 16, color: "var(--teal-300)" }}>
+          <h2 className="heading-display" style={{ fontSize: "1.4rem", marginBottom: 16, color: "var(--teal-300)" }}>
             Key Features
           </h2>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 24px" }}>

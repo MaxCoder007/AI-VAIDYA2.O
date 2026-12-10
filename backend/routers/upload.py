@@ -30,7 +30,7 @@ async def upload_document(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
 ):
-    """Upload an Ayurveda document for processing"""
+    """Upload a document for processing and indexing"""
     # Validate extension
     ext = Path(file.filename).suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:

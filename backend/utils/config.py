@@ -1,5 +1,5 @@
 """
-Configuration management for AI Vaidya
+Configuration management for KnowledgeRAG
 """
 from pydantic_settings import BaseSettings
 from typing import Optional, List
@@ -22,7 +22,7 @@ class Settings(BaseSettings):
 
     # --- ChromaDB ---
     chroma_persist_dir: str = "./chroma_db"
-    chroma_collection_name: str = "ayurveda_knowledge"
+    chroma_collection_name: str = "knowledge_base"
 
     # --- RAG ---
     chunk_size: int = 800

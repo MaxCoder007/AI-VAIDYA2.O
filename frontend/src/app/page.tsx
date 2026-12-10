@@ -2,26 +2,26 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import {
-  Leaf, MessageCircle, Upload, Star, ChevronRight,
-  BookOpen, Zap, Shield, Brain, Microscope , Database, Code2
+  Sparkles, MessageCircle, Upload, Star, ChevronRight,
+  BookOpen, Zap, Shield, Brain, Microscope
 } from "lucide-react";
 
 const features = [
-  { icon: Brain, title: "RAG-Powered Answers", desc: "Retrieval-Augmented Generation ensures every answer is grounded in uploaded Ayurvedic texts — no hallucinations." },
-  { icon: BookOpen, title: "Classical Text Support", desc: "Upload Charaka Samhita, Sushruta Samhita, Ashtanga Hridaya and any Ayurveda PDFs up to 400+ pages." },
-  { icon: Microscope, title: "Semantic Retrieval", desc: "State-of-the-art sentence embeddings find the most relevant passages with semantic understanding." },
+  { icon: Brain, title: "RAG-Powered Answers", desc: "Retrieval-Augmented Generation ensures every answer is grounded in your uploaded documents — no hallucinations." },
+  { icon: BookOpen, title: "Multi-Format Support", desc: "Upload PDFs, Word documents, plain text files, and scanned images (OCR) up to 100 MB." },
+  { icon: Microscope, title: "Semantic Retrieval", desc: "Sentence embeddings find the most relevant passages across your corpus with semantic understanding." },
   { icon: Shield, title: "Citation-Backed", desc: "Every answer includes source document, page number, and extracted snippet for full transparency." },
-  { icon: Zap, title: "Knowledge Graph", desc: "Visual relationship graph between herbs, doshas, diseases, and treatments extracted from your documents." },
-  { icon: Star, title: "Voice AI", desc: "Ask questions with your voice and hear AI Vaidya speak back the answer in natural language." },
+  { icon: Zap, title: "Knowledge Graph", desc: "Dynamic relationship graph connecting documents, extracted topics, and recurring keywords." },
+  { icon: Star, title: "Voice AI", desc: "Ask questions with your voice and listen to spoken answers right in the browser." },
 ];
 
 const exampleQuestions = [
-  "What are the three doshas in Ayurveda?",
-  "How does turmeric help in wound healing?",
-  "Explain the concept of Agni (digestive fire)",
-  "Which herbs are useful for cough and cold?",
-  "What is Panchakarma therapy?",
-  "Describe the properties of Ashwagandha",
+  "Summarize the key takeaways from my uploaded documents",
+  "What are the main topics covered in the knowledge base?",
+  "List the key definitions and terminology",
+  "Compare findings or recommendations across documents",
+  "What metrics, dates, or action items are mentioned?",
+  "Explain the core methodology described in the text",
 ];
 
 const stats = [
@@ -43,13 +43,13 @@ export default function LandingPage() {
         <div style={{
           position: "absolute", top: "10%", left: "15%",
           width: 400, height: 400,
-          background: "radial-gradient(circle, rgba(0,137,123,0.12) 0%, transparent 70%)",
+          background: "radial-gradient(circle, rgba(59,130,246,0.14) 0%, transparent 70%)",
           filter: "blur(40px)", pointerEvents: "none",
         }} />
         <div style={{
           position: "absolute", bottom: "10%", right: "10%",
           width: 300, height: 300,
-          background: "radial-gradient(circle, rgba(104,159,56,0.1) 0%, transparent 70%)",
+          background: "radial-gradient(circle, rgba(6,182,212,0.12) 0%, transparent 70%)",
           filter: "blur(40px)", pointerEvents: "none",
         }} />
 
@@ -62,32 +62,32 @@ export default function LandingPage() {
             style={{
               display: "inline-flex", alignItems: "center", gap: 8,
               padding: "6px 16px",
-              background: "rgba(0, 137, 123, 0.1)",
-              border: "1px solid rgba(0, 137, 123, 0.3)",
+              background: "rgba(59, 130, 246, 0.12)",
+              border: "1px solid rgba(59, 130, 246, 0.32)",
               borderRadius: 999,
               marginBottom: 24,
               fontSize: "0.85rem", color: "var(--teal-300)",
               fontWeight: 600,
             }}
           >
-            <Leaf size={14} />
-            Hackathon Project — AI-Powered Ayurveda Intelligence
+            <Sparkles size={14} />
+            General-Purpose Document Intelligence — RAG Assistant
           </motion.div>
 
           {/* Headline */}
           <motion.h1
-            className="heading-serif"
+            className="heading-display"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
             style={{ fontSize: "clamp(2.5rem, 6vw, 4.5rem)", marginBottom: 20 }}
           >
-            <span className="text-gradient">AI Vaidya</span>
+            <span className="text-gradient">KnowledgeRAG</span>
             <br />
-            <span style={{ color: "var(--text-primary)", fontStyle: "italic" }}>
-              Ancient Wisdom,
+            <span style={{ color: "var(--text-primary)" }}>
+              Your Documents,
             </span>{" "}
-            <span style={{ color: "var(--text-secondary)" }}>Modern AI</span>
+            <span style={{ color: "var(--text-secondary)" }}>Instant Answers</span>
           </motion.h1>
 
           {/* Subtitle */}
@@ -103,7 +103,7 @@ export default function LandingPage() {
               lineHeight: 1.7,
             }}
           >
-            Upload Ayurvedic texts, research papers, and classical Samhitas.
+            Upload PDFs, Word documents, text files, and research papers.
             Ask questions in plain English and receive grounded, citation-backed
             answers from your own knowledge base — powered by RAG.
           </motion.p>
@@ -139,7 +139,7 @@ export default function LandingPage() {
               <div key={label} style={{ textAlign: "center" }}>
                 <div style={{
                   fontSize: "1.8rem", fontWeight: 700,
-                  fontFamily: "var(--font-playfair)",
+                  fontFamily: "var(--font-display)",
                   color: "var(--teal-300)",
                 }}>
                   {value}
@@ -162,11 +162,11 @@ export default function LandingPage() {
             viewport={{ once: true }}
             style={{ textAlign: "center", marginBottom: 40 }}
           >
-            <h2 className="heading-serif" style={{ fontSize: "1.8rem", marginBottom: 8 }}>
-              Questions AI Vaidya Can Answer
+            <h2 className="heading-display" style={{ fontSize: "1.8rem", marginBottom: 8 }}>
+              Questions You Can Ask
             </h2>
             <p style={{ color: "var(--text-secondary)" }}>
-              Ask anything from your uploaded Ayurveda knowledge base
+              Ask anything from your uploaded document knowledge base
             </p>
           </motion.div>
 
@@ -186,7 +186,7 @@ export default function LandingPage() {
                     display: "flex", alignItems: "center", gap: 12,
                     transition: "all 0.2s",
                   }}
-                    onMouseEnter={e => (e.currentTarget.style.borderColor = "rgba(0,137,123,0.4)")}
+                    onMouseEnter={e => (e.currentTarget.style.borderColor = "rgba(59,130,246,0.45)")}
                     onMouseLeave={e => (e.currentTarget.style.borderColor = "")}
                   >
                     <ChevronRight size={16} style={{ color: "var(--teal-400)", flexShrink: 0 }} />
@@ -208,11 +208,11 @@ export default function LandingPage() {
             viewport={{ once: true }}
             style={{ textAlign: "center", marginBottom: 60 }}
           >
-            <h2 className="heading-serif" style={{ fontSize: "2rem", marginBottom: 10 }}>
-              Built for <span className="text-gradient">Serious Research</span>
+            <h2 className="heading-display" style={{ fontSize: "2rem", marginBottom: 10 }}>
+              Built for <span className="text-gradient">Any Knowledge Base</span>
             </h2>
             <p style={{ color: "var(--text-secondary)", maxWidth: 500, margin: "0 auto" }}>
-              Production-ready RAG architecture with advanced NLP and a premium UI
+              Production-ready RAG architecture with semantic retrieval and a clean UI
             </p>
           </motion.div>
 
@@ -234,8 +234,8 @@ export default function LandingPage() {
               >
                 <div style={{
                   width: 44, height: 44,
-                  background: "linear-gradient(135deg, rgba(0,137,123,0.2), rgba(104,159,56,0.15))",
-                  border: "1px solid rgba(0,137,123,0.3)",
+                  background: "linear-gradient(135deg, rgba(59,130,246,0.2), rgba(6,182,212,0.15))",
+                  border: "1px solid rgba(59,130,246,0.3)",
                   borderRadius: 12,
                   display: "flex", alignItems: "center", justifyContent: "center",
                   marginBottom: 16,
@@ -243,7 +243,7 @@ export default function LandingPage() {
                   <Icon size={22} style={{ color: "var(--teal-300)" }} />
                 </div>
                 <h3 style={{
-                  fontFamily: "var(--font-playfair)",
+                  fontFamily: "var(--font-display)",
                   fontSize: "1.05rem", fontWeight: 600,
                   color: "var(--text-primary)", marginBottom: 8,
                 }}>
@@ -268,16 +268,16 @@ export default function LandingPage() {
             className="glass-card"
             style={{
               padding: "48px 40px", textAlign: "center",
-              background: "linear-gradient(135deg, rgba(0,69,59,0.4), rgba(0,43,35,0.6))",
-              borderColor: "rgba(0,137,123,0.3)",
+              background: "linear-gradient(135deg, rgba(30,58,138,0.35), rgba(15,23,42,0.75))",
+              borderColor: "rgba(59,130,246,0.32)",
             }}
           >
-            <Leaf size={40} style={{ color: "var(--teal-400)", margin: "0 auto 16px" }} />
-            <h2 className="heading-serif" style={{ fontSize: "1.8rem", marginBottom: 12 }}>
-              Ready to explore Ayurvedic wisdom?
+            <Sparkles size={40} style={{ color: "var(--teal-400)", margin: "0 auto 16px" }} />
+            <h2 className="heading-display" style={{ fontSize: "1.8rem", marginBottom: 12 }}>
+              Ready to explore your documents?
             </h2>
             <p style={{ color: "var(--text-secondary)", marginBottom: 28, maxWidth: 500, margin: "0 auto 28px" }}>
-              Upload a classical Ayurveda text and start asking questions. The AI will answer only from what you've uploaded.
+              Upload your PDFs, notes, or manuals and start asking questions. Answers stay grounded in what you upload.
             </p>
             <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
               <Link href="/upload" className="btn-gold" style={{ padding: "14px 32px", fontSize: "0.95rem" }}>
@@ -299,7 +299,7 @@ export default function LandingPage() {
         color: "var(--text-muted)",
         fontSize: "0.8rem",
       }}>
-        <p>AI Vaidya © 2025 · Built with ❤️ for healthcare innovation · MIT License</p>
+        <p>KnowledgeRAG · Open-Source Document Q&A Assistant · MIT License</p>
       </footer>
     </div>
   );
