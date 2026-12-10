@@ -60,9 +60,33 @@ def extract_topics(text: str, limit: int = 10) -> List[str]:
     return [kw.title() for kw in extract_keywords(text, limit=limit)]
 
 
-# ─── Progress Store (in-memory) ────────────────────────────────────
+# ─── Progress & Persistent Metadata Store ──────────────────────────
+METADATA_FILE = os.path.join(settings.chroma_persist_dir, "documents_metadata.json")
 processing_status: Dict[str, Dict] = {}
-documents_metadata: Dict[str, Dict] = {}
+
+
+def _load_persisted_metadata() -> Dict[str, Dict]:
+    if os.path.exists(METADATA_FILE):
+        try:
+            with open(METADATA_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    return data
+        except Exception as e:
+            logger.warning(f"Could not load persisted document metadata: {e}")
+    return {}
+
+
+def _save_persisted_metadata(metadata: Dict[str, Dict]):
+    try:
+        os.makedirs(settings.chroma_persist_dir, exist_ok=True)
+        with open(METADATA_FILE, "w", encoding="utf-8") as f:
+            json.dump(metadata, f, indent=2)
+    except Exception as e:
+        logger.warning(f"Could not persist document metadata: {e}")
+
+
+documents_metadata: Dict[str, Dict] = _load_persisted_metadata()
 
 
 class DocumentProcessor:
@@ -108,7 +132,7 @@ class DocumentProcessor:
             top_keywords = extract_keywords(all_text, limit=10)
             top_topics = extract_topics(all_text, limit=10)
 
-            # Step 5: Save metadata
+            # Step 5: Save metadata (and persist to disk)
             documents_metadata[document_id] = {
                 "document_id": document_id,
                 "filename": filename,
@@ -123,6 +147,7 @@ class DocumentProcessor:
                 "top_topics": top_topics[:10],
                 "language": "en",
             }
+            _save_persisted_metadata(documents_metadata)
 
             self._update_status(document_id, "completed", 100, filename,
                                 total_pages=total_pages, chunks_created=len(chunks))
@@ -207,9 +232,13 @@ class DocumentProcessor:
             return []
 
     def _clean_text(self, text: str) -> str:
-        text = re.sub(r'\s+', ' ', text)
-        # We removed non-ASCII stripping here to preserve other languages before translation
-        text = re.sub(r'(\w)-\n(\w)', r'\1\2', text)  # fix hyphenation
+        # Fix hyphenation across line breaks before normalizing whitespace
+        text = re.sub(r'(\w)-\r?\n(\w)', r'\1\2', text)
+        text = text.replace('\r\n', '\n').replace('\r', '\n')
+        # Normalize horizontal whitespace while preserving paragraph and line boundaries
+        text = re.sub(r'[ \t\f\v]+', ' ', text)
+        text = re.sub(r' *\n *', '\n', text)
+        text = re.sub(r'\n{3,}', '\n\n', text)
         return text.strip()
 
     def _extract_image(self, file_path: str) -> List[Dict]:
@@ -230,7 +259,12 @@ class DocumentProcessor:
             return []
 
     def _translate_to_english(self, text: str) -> str:
-        """Translate text to English if it is in another language."""
+        """Translate text to English only when significant non-ASCII content is detected."""
+        if not text:
+            return text
+        non_ascii_ratio = sum(1 for ch in text if ord(ch) > 127) / len(text)
+        if non_ascii_ratio < 0.05:
+            return text
         try:
             from deep_translator import GoogleTranslator
             translator = GoogleTranslator(source='auto', target='en')
@@ -239,46 +273,47 @@ class DocumentProcessor:
             for i in range(0, len(text), 4500):
                 chunk = text[i:i+4500]
                 translated = translator.translate(chunk)
-                if translated:
-                    translated_chunks.append(translated)
-                else:
-                    translated_chunks.append(chunk)
+                translated_chunks.append(translated or chunk)
             return " ".join(translated_chunks)
         except Exception as e:
-            logger.error(f"Translation error: {e}")
+            logger.warning(f"Translation skipped/error: {e}")
             return text
 
     # ─── Chunking ─────────────────────────────────────────────────
     def _chunk_pages(self, pages: List[Dict], document_id: str, filename: str) -> List[Dict]:
-        """Split pages into overlapping semantic chunks"""
-        chunks = []
-        chunk_size = settings.chunk_size
-        chunk_overlap = settings.chunk_overlap
+        """Split pages into overlapping structure-aware semantic chunks."""
+        from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+        splitter = RecursiveCharacterTextSplitter(
+            chunk_size=settings.chunk_size,
+            chunk_overlap=settings.chunk_overlap,
+            separators=["\n\n", "\n", ". ", "? ", "! ", "; ", ", ", " ", ""],
+            length_function=len,
+        )
+
+        chunks = []
         for page in pages:
             text = page["text"]
             page_num = page["page_number"]
-            if len(text) < 50:
+            if len(text.strip()) < 40:
                 continue
 
-            # Sliding window chunking
-            start = 0
-            while start < len(text):
-                end = min(start + chunk_size, len(text))
-                chunk_text = text[start:end].strip()
-                if len(chunk_text) > 50:
-                    chunk_id = f"{document_id}_p{page_num}_c{len(chunks)}"
-                    chunks.append({
-                        "id": chunk_id,
-                        "text": chunk_text,
-                        "metadata": {
-                            "document_id": document_id,
-                            "document_name": filename,
-                            "page_number": page_num,
-                            "chunk_index": len(chunks),
-                        },
-                    })
-                start += chunk_size - chunk_overlap
+            split_texts = splitter.split_text(text)
+            for piece in split_texts:
+                chunk_text = piece.strip()
+                if len(chunk_text) <= 40:
+                    continue
+                chunk_id = f"{document_id}_p{page_num}_c{len(chunks)}"
+                chunks.append({
+                    "id": chunk_id,
+                    "text": chunk_text,
+                    "metadata": {
+                        "document_id": document_id,
+                        "document_name": filename,
+                        "page_number": page_num,
+                        "chunk_index": len(chunks),
+                    },
+                })
         return chunks
 
     # ─── Embed & Store ─────────────────────────────────────────────
@@ -325,6 +360,7 @@ class DocumentProcessor:
             self.vector_store.delete_document(doc_id)
             documents_metadata.pop(doc_id, None)
             processing_status.pop(doc_id, None)
+            _save_persisted_metadata(documents_metadata)
             return True
         except Exception as e:
             logger.error(f"Delete failed: {e}")

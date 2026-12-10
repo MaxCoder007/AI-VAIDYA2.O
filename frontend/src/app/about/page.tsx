@@ -6,17 +6,17 @@ import Link from "next/link";
 const techStack = [
   { category: "Frontend", items: ["Next.js (App Router)", "TypeScript", "Tailwind CSS", "Framer Motion", "React Dropzone"] },
   { category: "Backend", items: ["FastAPI (Python)", "Uvicorn ASGI", "Pydantic v2", "Python-Multipart"] },
-  { category: "AI / NLP", items: ["sentence-transformers/all-MiniLM-L6-v2", "Groq / OpenAI / Ollama", "ChromaDB Vector DB", "DuckDuckGo Web Search"] },
-  { category: "Document Processing", items: ["PyMuPDF (PDF extraction)", "python-docx (DOCX)", "pytesseract (OCR)", "Semantic chunking"] },
+  { category: "AI / NLP", items: ["all-MiniLM-L6-v2 Embeddings", "Cross-Encoder Reranker", "BM25 + RRF Hybrid Search", "Groq / OpenAI / Ollama"] },
+  { category: "Document Processing", items: ["PyMuPDF (PDF extraction)", "python-docx (DOCX)", "pytesseract (OCR)", "Recursive Semantic Chunking"] },
 ];
 
 const architectureSteps = [
-  { step: "1", icon: BookOpen, title: "Document Ingestion", desc: "Upload PDF, TXT, DOCX, or images. Text is extracted cleanly page by page." },
-  { step: "2", icon: Code2, title: "Preprocessing", desc: "Text is cleaned, translated if needed, and split into 800-char overlapping semantic chunks." },
-  { step: "3", icon: Brain, title: "Embedding Generation", desc: "Each chunk is embedded with sentence-transformers (all-MiniLM-L6-v2, 384-dim)." },
-  { step: "4", icon: Database, title: "Vector Storage", desc: "Embeddings are stored in ChromaDB with cosine similarity indexing and metadata." },
-  { step: "5", icon: Zap, title: "Semantic Retrieval", desc: "User query is embedded and matched against top-k chunks by cosine similarity." },
-  { step: "6", icon: Shield, title: "Grounded Generation", desc: "Retrieved context is injected into the LLM prompt (Groq, OpenAI, or Ollama) to generate cited answers." },
+  { step: "1", icon: BookOpen, title: "Document Ingestion", desc: "Upload PDF, TXT, DOCX, or images. Structure-preserving extraction cleans text per page." },
+  { step: "2", icon: Code2, title: "Recursive Chunking", desc: "RecursiveCharacterTextSplitter breaks text cleanly along paragraphs and sentences." },
+  { step: "3", icon: Brain, title: "Embedding & Indexing", desc: "Normalized dense embeddings stored in ChromaDB alongside BM25 lexical terms." },
+  { step: "4", icon: Database, title: "Query Expansion", desc: "Follow-ups are contextualized with chat history and expanded into multi-query variants." },
+  { step: "5", icon: Zap, title: "Hybrid Search + Rerank", desc: "Dense + BM25 results fuse via RRF, then a Cross-Encoder reranks and deduplicates passages." },
+  { step: "6", icon: Shield, title: "Grounded Generation", desc: "Top ranked chunks feed Groq, OpenAI, or Ollama to produce inline-cited answers." },
 ];
 
 export default function AboutPage() {

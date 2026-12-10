@@ -23,9 +23,11 @@ async def lifespan(app: FastAPI):
     try:
         from services.embeddings import EmbeddingService
         from services.vector_store import VectorStoreService
+        from services.reranker import RerankerService
         emb = EmbeddingService()
         vs = VectorStoreService()
-        logger.success("Embedding model and vector store ready")
+        reranker = RerankerService()
+        logger.success("Embedding model, vector store, and reranker ready")
     except Exception as e:
         logger.error(f"Startup warning: {e}")
     yield
@@ -80,6 +82,8 @@ async def health_check():
             "total_documents": len(documents_metadata),
             "total_chunks": stats["total_chunks"],
             "embedding_model": settings.embedding_model,
+            "reranker_model": settings.reranker_model if settings.enable_reranker else None,
+            "hybrid_search": settings.enable_hybrid_search,
             "has_llm_api": settings.has_llm,
         }
     except Exception as e:

@@ -70,17 +70,22 @@ async def ask_question(request: QueryRequest):
 
 @router.post("/search", response_model=SearchResponse)
 async def semantic_search(request: SearchRequest):
-    """Semantic search across the knowledge base"""
+    """Hybrid search (Dense + BM25 + Cross-Encoder reranking) across the knowledge base"""
     start = time.time()
     try:
         query_embedding = embedder.embed_query(request.query)
         from services.vector_store import VectorStoreService
+        from services.reranker import RerankerService
+
         vs = VectorStoreService()
-        raw_results = vs.search_text(
+        reranker = RerankerService()
+        candidates = vs.hybrid_search(
+            query_text=request.query,
             query_embedding=query_embedding,
-            top_k=request.top_k,
+            top_k=max(request.top_k * 2, 15),
             document_ids=request.document_ids,
         )
+        raw_results = reranker.rerank(request.query, candidates, top_k=request.top_k)
         elapsed_ms = int((time.time() - start) * 1000)
 
         results = [

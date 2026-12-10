@@ -53,8 +53,21 @@ class EmbeddingService:
             raise
 
     def embed_query(self, query: str) -> List[float]:
-        """Generate embedding for a single query"""
-        return self.embed_texts([query])[0]
+        """Generate normalized embedding for a query with optional instruction prefix and caching."""
+        normalized = query.strip()
+        return list(self._cached_embed_query(normalized))
+
+    @lru_cache(maxsize=256)
+    def _cached_embed_query(self, query: str) -> tuple:
+        model_lower = settings.embedding_model.lower()
+        formatted = (
+            f"Represent this sentence for searching relevant passages: {query}"
+            if "bge-" in model_lower
+            else f"query: {query}"
+            if "e5-" in model_lower
+            else query
+        )
+        return tuple(self.embed_texts([formatted])[0])
 
     @property
     def dimension(self) -> int:

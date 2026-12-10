@@ -13,10 +13,11 @@
 
 | Feature | Description |
 |---|---|
-| **Document Ingestion** | Upload PDF, TXT, DOCX, PNG, JPG up to 100 MB (with OCR & translation support) |
-| **Semantic Retrieval** | Cosine similarity via ChromaDB + `sentence-transformers` |
-| **RAG Q&A** | Supports Groq, OpenAI, and Ollama (Cloud or local), grounded in your documents |
-| **Citation Backing** | Every answer includes source document, page number, and snippet |
+| **Document Ingestion** | Structure-preserving PDF, TXT, DOCX, PNG, JPG ingestion + recursive semantic chunking |
+| **Hybrid Retrieval** | Dense ChromaDB embeddings + BM25 lexical search fused via Reciprocal Rank Fusion (RRF) |
+| **Neural Reranking** | `cross-encoder/ms-marco-MiniLM-L-6-v2` reranking + near-duplicate chunk filtering |
+| **Query Expansion** | Conversational follow-up contextualization & multi-query retrieval |
+| **RAG Q&A** | Supports Groq, OpenAI, and Ollama (Cloud or local) with inline `[1]` citations |
 | **Voice I/O** | Browser speech-to-text input + text-to-speech output |
 | **Semantic Search** | Direct document library search with match highlighting |
 | **Knowledge Graph** | Dynamic Document ↔ Topic ↔ Keyword relationships |
@@ -27,22 +28,25 @@
 ## Architecture
 
 ```
-User Question
+User Question (+ Chat History)
      │
      ▼
-Query Embedding (all-MiniLM-L6-v2)
+Query Contextualization & Expansion
      │
      ▼
-ChromaDB Semantic Search (top-k chunks)
+Hybrid Retrieval (ChromaDB Dense + BM25 Lexical → RRF Fusion)
      │
      ▼
-Context Builder (+ optional Web Search augmentation)
+Cross-Encoder Reranking & Deduplication
+     │
+     ▼
+Numbered Citation Context (+ conditional Web Fallback)
      │
      ▼
 LLM Provider (Groq / OpenAI / Ollama)
      │
      ▼
-Answer + Sources + Confidence
+Cited Answer + Sources + Confidence + Token Usage
 ```
 
 ---
@@ -123,6 +127,11 @@ docker-compose up --build
 | `OLLAMA_API_KEY` | Ollama API key (or placeholder for local Ollama) | If using Ollama |
 | `OLLAMA_BASE_URL` | Ollama OpenAI-compatible URL (default: `https://ollama.com/v1`) | If using Ollama |
 | `EMBEDDING_MODEL` | Sentence transformer model | No |
+| `RERANKER_MODEL` | Cross-Encoder reranker model (`cross-encoder/ms-marco-MiniLM-L-6-v2`) | No |
+| `ENABLE_HYBRID_SEARCH` | Fuse Dense + BM25 via RRF (`true`) | No |
+| `ENABLE_RERANKER` | Enable Cross-Encoder reranking (`true`) | No |
+| `ENABLE_QUERY_EXPANSION` | Enable conversational query rewriting/expansion (`true`) | No |
+| `ENABLE_WEB_SEARCH` | Enable web fallback when local confidence is low (`true`) | No |
 | `CHROMA_COLLECTION_NAME` | ChromaDB collection name (default: `knowledge_base`) | No |
 | `CHUNK_SIZE` | Chunk size in characters (default: `800`) | No |
 | `TOP_K_RETRIEVAL` | Number of chunks to retrieve (default: `5`) | No |

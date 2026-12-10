@@ -117,6 +117,7 @@ export interface QueryResponse {
   related_topics: string[];
   related_keywords: string[];
   processing_time_ms: number;
+  tokens_used?: number;
 }
 
 export interface SearchResult {

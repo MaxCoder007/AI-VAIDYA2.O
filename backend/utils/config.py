@@ -19,6 +19,7 @@ class Settings(BaseSettings):
 
     # --- Embeddings ---
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
     # --- ChromaDB ---
     chroma_persist_dir: str = "./chroma_db"
@@ -28,6 +29,12 @@ class Settings(BaseSettings):
     chunk_size: int = 800
     chunk_overlap: int = 150
     top_k_retrieval: int = 5
+    retrieval_candidate_multiplier: int = 4
+    min_relevance_score: float = 0.15
+    enable_hybrid_search: bool = True
+    enable_reranker: bool = True
+    enable_query_expansion: bool = True
+    enable_web_search: bool = True
 
     # --- Server ---
     host: str = "0.0.0.0"

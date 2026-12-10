@@ -57,7 +57,7 @@ function MessageBubble({ msg, onSpeak }: { msg: ChatMessage; onSpeak: (text: str
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
               <ConfidenceBadge level={qr.confidence} score={qr.confidence_score} />
               <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-                {qr.processing_time_ms}ms
+                {qr.processing_time_ms}ms{qr.tokens_used ? ` · ${qr.tokens_used} tokens` : ""}
               </span>
               <button
                 onClick={() => onSpeak(msg.content)}

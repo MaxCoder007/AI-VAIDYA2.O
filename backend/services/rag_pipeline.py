@@ -1,7 +1,12 @@
 """
 RAG Pipeline Service
-Orchestrates retrieval-augmented generation for general document Q&A
+Orchestrates modern Hybrid Retrieval-Augmented Generation:
+- Conversational query contextualization & multi-query expansion
+- Hybrid Dense + BM25 search fused with Reciprocal Rank Fusion (RRF)
+- Cross-Encoder neural reranking & duplicate chunk filtering
+- Grounded generation with numbered inline citations
 """
+import asyncio
 import time
 from typing import List, Dict, Optional, Tuple
 from loguru import logger
@@ -9,32 +14,32 @@ from loguru import logger
 from utils.config import settings
 from services.embeddings import EmbeddingService
 from services.vector_store import VectorStoreService
+from services.reranker import RerankerService
 from services.document_processor import extract_keywords, extract_topics
 
 
 # ─── General RAG System Prompt ─────────────────────────────────────
 SYSTEM_PROMPT = """You are KnowledgeRAG, a helpful and accurate AI Knowledge Assistant.
-You ONLY answer questions based on the provided context from uploaded documents and supplementary Web Search Results.
+You ONLY answer questions based on the provided numbered context passages and any supplementary Web Search Results.
 
 Rules:
-1. ONLY use information from the provided context passages and Web Search Results.
-2. If the context doesn't contain enough information, say: "The knowledge base and web search do not contain enough information to answer this question."
-3. Always cite which document/page or web source the information comes from.
-4. Use clear, structured, accurate language.
-5. NEVER fabricate information or use knowledge outside the provided context.
-6. Keep answers comprehensive but focused on the question.
+1. ONLY use facts grounded in the provided context passages and Web Search Results.
+2. Cite supporting passages inline using their bracketed number, e.g. [1], [2], or [Web 1].
+3. If the context does not contain enough information, state clearly: "The uploaded knowledge base does not contain enough information to answer this question."
+4. Use clear, structured, concise language.
+5. NEVER fabricate facts, numbers, or citations outside the provided context.
 
-Format your answer as:
-- Direct answer to the question
-- Key supporting points (if multiple aspects)
-- Relevant definitions or details (if applicable)
-- Source citations"""
+Format your answer with:
+- A direct answer to the question with inline citations [1], [2]
+- Key supporting details (bulleted when helpful)
+- A brief Sources list referencing the cited documents/pages"""
 
 
 class RAGPipeline:
     def __init__(self):
         self.embedder = EmbeddingService()
         self.vector_store = VectorStoreService()
+        self.reranker = RerankerService()
         self.llm_client = None
         self._init_llm()
 
@@ -80,39 +85,69 @@ class RAGPipeline:
         document_ids: Optional[List[str]] = None,
         chat_history: Optional[List[Dict]] = None,
     ) -> Dict:
-        """Main RAG query pipeline"""
+        """Main RAG query pipeline with hybrid retrieval, reranking, and grounded generation."""
         start_time = time.time()
+        history = chat_history or []
 
-        # Step 1: Embed the query
-        query_embedding = self.embedder.embed_query(question)
+        # Step 1: Contextualize conversational follow-ups & expand query variants
+        search_queries = await self._contextualize_and_expand_query(question, history)
+        primary_query = search_queries[0]
 
-        # Step 2: Retrieve relevant chunks
-        retrieved = self.vector_store.search_text(
-            query_embedding=query_embedding,
-            top_k=top_k,
-            document_ids=document_ids,
+        # Step 2: Multi-query Hybrid Search (Dense + BM25 via RRF)
+        candidate_k = max(top_k * settings.retrieval_candidate_multiplier, 15)
+        merged_candidates: Dict[str, Dict] = {}
+
+        for q_idx, q_text in enumerate(search_queries):
+            q_embedding = await asyncio.to_thread(self.embedder.embed_query, q_text)
+            hits = await asyncio.to_thread(
+                self.vector_store.hybrid_search,
+                query_text=q_text,
+                query_embedding=q_embedding,
+                top_k=candidate_k,
+                document_ids=document_ids,
+            )
+            weight = 1.0 if q_idx == 0 else 0.75
+            for rank, hit in enumerate(hits, 1):
+                cid = hit["chunk_id"]
+                entry = merged_candidates.setdefault(cid, dict(hit))
+                entry["fusion_score"] = entry.get("fusion_score", 0.0) + weight / (60 + rank)
+                if hit["relevance_score"] > entry.get("relevance_score", 0.0):
+                    entry["relevance_score"] = hit["relevance_score"]
+
+        candidates = sorted(
+            merged_candidates.values(),
+            key=lambda x: (x.get("fusion_score", 0.0), x.get("relevance_score", 0.0)),
+            reverse=True,
         )
 
-        # Step 3: Compute confidence
+        # Step 3: Cross-Encoder Reranking & near-duplicate filtering
+        retrieved = await asyncio.to_thread(
+            self.reranker.rerank,
+            primary_query,
+            candidates[:candidate_k],
+            top_k,
+        )
+
+        # Step 4: Compute calibrated confidence
         top_score = retrieved[0]["relevance_score"] if retrieved else 0.0
         confidence, confidence_level = self._compute_confidence(top_score, len(retrieved))
 
-        # Step 4: Build context
+        # Step 5: Build numbered citation context
         context = self._build_context(retrieved) if retrieved else ""
-        
-        # Step 4.5: Web search augmentation
-        import asyncio
-        web_context = await asyncio.to_thread(self._search_web, question)
-        if web_context:
-            context += f"\n\n--- Web Search Results ---\n{web_context}"
+
+        # Step 5.5: Conditional Web Search fallback only when local evidence is weak
+        if settings.enable_web_search and (not retrieved or top_score < 0.45):
+            web_context = await asyncio.to_thread(self._search_web, primary_query)
+            if web_context:
+                context = f"{context}\n\n--- Web Search Results ---\n{web_context}".strip()
 
         if not context.strip():
             return self._no_context_response(question, start_time)
 
-        # Step 5: Generate answer
-        answer = await self._generate_answer(question, context, chat_history or [])
+        # Step 6: Generate grounded answer + track token usage
+        answer, tokens_used = await self._generate_answer(question, context, history)
 
-        # Step 6: Extract related topics and keywords
+        # Step 7: Extract related topics and keywords
         related = self._extract_related(question + " " + answer)
 
         elapsed_ms = int((time.time() - start_time) * 1000)
@@ -126,30 +161,102 @@ class RAGPipeline:
             "related_topics": related["topics"][:5],
             "related_keywords": related["keywords"][:5],
             "processing_time_ms": elapsed_ms,
-            "tokens_used": None,
+            "tokens_used": tokens_used,
         }
 
+    async def _contextualize_and_expand_query(
+        self,
+        question: str,
+        chat_history: List[Dict],
+    ) -> List[str]:
+        """Rewrite follow-ups using chat history and generate an expansion query when enabled."""
+        queries = [question.strip()]
+        if not settings.enable_query_expansion:
+            return queries
+
+        if self.llm_client is not None and (chat_history or len(question.split()) >= 4):
+            try:
+                recent_history = "\n".join(
+                    f"{m.get('role', 'user')}: {m.get('content', '')[:300]}"
+                    for m in chat_history[-4:]
+                )
+                prompt = (
+                    "Rewrite the user's question for document retrieval.\n"
+                    "Line 1: A self-contained search query (resolving pronouns/references from chat history if present).\n"
+                    "Line 2: One concise alternative phrasing using key synonyms or concepts.\n"
+                    "Return ONLY those 2 lines with no numbering or extra text.\n\n"
+                    f"Chat history:\n{recent_history or 'None'}\n\n"
+                    f"Question: {question}"
+                )
+                raw_text, _ = await self._call_llm(
+                    [{"role": "user", "content": prompt}],
+                    max_tokens=120,
+                    temperature=0.1,
+                )
+                lines = [ln.strip("-•1234567890. ").strip() for ln in raw_text.splitlines() if ln.strip()]
+                if lines:
+                    deduped = []
+                    for ln in lines[:2]:
+                        if ln and ln.lower() not in {x.lower() for x in deduped}:
+                            deduped.append(ln)
+                    if deduped:
+                        return deduped
+            except Exception as e:
+                logger.debug(f"Query expansion skipped: {e}")
+
+        # Lightweight keyword fallback query when chat history exists without LLM
+        if chat_history:
+            last_user = next(
+                (m.get("content", "") for m in reversed(chat_history) if m.get("role") == "user"),
+                "",
+            )
+            if last_user and len(question.split()) <= 7:
+                queries.append(f"{last_user} {question}".strip())
+
+        return queries
+
     def _build_context(self, chunks: List[Dict]) -> str:
-        """Format retrieved chunks into a prompt context"""
+        """Format retrieved chunks into numbered citation blocks"""
         parts = []
         for i, chunk in enumerate(chunks, 1):
             doc_name = chunk.get("document_name", "Unknown Document")
             page = chunk.get("page_number", "N/A")
+            score = chunk.get("relevance_score", 0.0)
             text = chunk.get("chunk_text", "")
             parts.append(
-                f"[Source {i}: {doc_name}, Page {page}]\n{text}"
+                f"[{i}] Document: {doc_name} | Page: {page} | Relevance: {score:.2f}\n{text}"
             )
         return "\n\n---\n\n".join(parts)
+
+    async def _call_llm(
+        self,
+        messages: List[Dict],
+        max_tokens: int = 1024,
+        temperature: float = 0.2,
+    ) -> Tuple[str, Optional[int]]:
+        """Invoke configured chat completion provider off the event loop."""
+        model = "gpt-3.5-turbo" if self.llm_provider == "openai" else settings.llm_model
+        response = await asyncio.to_thread(
+            self.llm_client.chat.completions.create,
+            model=model,
+            messages=messages,
+            max_tokens=max_tokens,
+            temperature=temperature,
+        )
+        content = response.choices[0].message.content.strip()
+        usage = getattr(response, "usage", None)
+        tokens_used = getattr(usage, "total_tokens", None) if usage else None
+        return content, tokens_used
 
     async def _generate_answer(
         self,
         question: str,
         context: str,
         chat_history: List[Dict],
-    ) -> str:
-        """Generate answer using LLM with retrieved context"""
+    ) -> Tuple[str, Optional[int]]:
+        """Generate grounded answer using LLM with retrieved context."""
         if self.llm_client is None:
-            return self._fallback_answer(context, question)
+            return self._fallback_answer(context, question), None
 
         messages = [{"role": "system", "content": SYSTEM_PROMPT}]
 
@@ -163,23 +270,16 @@ class RAGPipeline:
 
 Question: {question}
 
-Please answer based ONLY on the above context. If the information is not in the context, say so clearly."""
+Answer based ONLY on the above context, citing sources inline as [1], [2], etc. If the context does not contain the answer, say so clearly."""
 
         messages.append({"role": "user", "content": user_prompt})
 
         try:
             if self.llm_provider in {"groq", "openai", "ollama"}:
-                model = "gpt-3.5-turbo" if self.llm_provider == "openai" else settings.llm_model
-                response = self.llm_client.chat.completions.create(
-                    model=model,
-                    messages=messages,
-                    max_tokens=1024,
-                    temperature=0.3,
-                )
-                return response.choices[0].message.content.strip()
+                return await self._call_llm(messages, max_tokens=1024, temperature=0.2)
         except Exception as e:
             logger.error(f"LLM generation error: {e}")
-            return self._fallback_answer(context, question)
+        return self._fallback_answer(context, question), None
 
     def _fallback_answer(self, context: str, question: str) -> str:
         """Return structured context when no LLM is available"""
@@ -206,10 +306,10 @@ Please answer based ONLY on the above context. If the information is not in the 
         }
 
     def _compute_confidence(self, top_score: float, num_results: int) -> Tuple[float, str]:
-        """Compute confidence level from similarity scores"""
-        if top_score >= 0.75 and num_results >= 3:
+        """Compute calibrated confidence level from reranked/hybrid similarity scores."""
+        if top_score >= 0.65 and num_results >= 2:
             return top_score, "high"
-        elif top_score >= 0.50 and num_results >= 2:
+        elif top_score >= 0.40 and num_results >= 1:
             return top_score, "medium"
         else:
             return top_score, "low"
@@ -232,7 +332,7 @@ Please answer based ONLY on the above context. If the information is not in the 
                     return ""
                 context = ""
                 for i, r in enumerate(results, 1):
-                    context += f"[Web Source {i}: {r.get('title')}]\n{r.get('body')}\n"
+                    context += f"[Web {i}: {r.get('title')}]\n{r.get('body')}\n"
                 return context
         except Exception as e:
             logger.error(f"Web search error: {e}")
